@@ -52,9 +52,9 @@ describe('project data', () => {
     expect(ai.location).toBe('Chicago, Illinois');
     expect(ai.url).toBe('https://literaryworm.net/');
     expect(ai.bullets).toEqual([
-      'Founded LiteraryWorm AI, an AI publishing dashboard that takes an ebook from idea to a live store listing.',
-      'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function, Stripe billing, a chapter editor, outlining and EPUB 3 export.',
-      'Planned the product as 1,034 user stories across 17 build phases, tested with Jest, Playwright and axe in CI.'
+      'Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.',
+      'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.',
+      'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.'
     ]);
   });
 

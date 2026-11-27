@@ -27,11 +27,11 @@
       title: 'LiteraryWorm AI',
       tagline: 'An AI publishing dashboard that takes an ebook from idea to a live store listing',
       description:
-        'The Ebook Command Center: one workspace that takes a book from idea to a published listing on Amazon Kindle (KDP) and Google Play Books, with ChatGPT and Claude built in. The React and TypeScript app on literaryworm.net has a public homepage and pricing, paid plans through Stripe Checkout and the Customer Portal, an AI assistant that runs both models through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), a chapter editor with autosave and version history, outlining, manuscript import and EPUB 3 export checked by EPUBCheck in CI. The plan behind it maps 16 author personas and 1,034 user stories with Given/When/Then criteria across 17 build phases.',
+        'The Ebook Command Center: one workspace that takes a book from idea to a published listing on Amazon KDP, Apple Books, Google Play Books, Kobo, Barnes & Noble Press, IngramSpark, Draft2Digital and direct checkouts such as Gumroad and SamCart, with ChatGPT and Claude built in. The React and TypeScript app on literaryworm.net has paid plans through Stripe, an AI assistant that runs both models through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), a chapter editor with autosave, version history and a 30-day Bin, manga and webtoon pages, print brochures and flyers, author websites, an events calendar, sales analytics from 14 stores and checkouts, and EPUB 3 export checked by EPUBCheck and DAISY Ace in Vercel Sandboxes. Authors can also connect Claude or ChatGPT to their books through an MCP connector. The plan behind it maps 16 personas and 1,084 user stories with Given/When/Then criteria across 17 build phases.',
       highlights: [
         'ChatGPT and Claude through one guarded Edge Function',
-        'Stripe Checkout and self-service billing',
-        'EPUB 3 export, EPUBCheck and axe audits in CI'
+        'Store guides and sales analytics for 14 stores and checkouts',
+        'EPUB 3 export checked by EPUBCheck and DAISY Ace'
       ],
       tags: ['React', 'TypeScript', 'Vite', 'Supabase', 'Vercel', 'Stripe', 'Claude API', 'OpenAI'],
       category: 'fullstack',
@@ -127,9 +127,9 @@
       location: 'Chicago, Illinois',
       url: 'https://literaryworm.net/',
       bullets: [
-        'Founded LiteraryWorm AI, an AI publishing dashboard that takes an ebook from idea to a live store listing.',
-        'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function, Stripe billing, a chapter editor, outlining and EPUB 3 export.',
-        'Planned the product as 1,034 user stories across 17 build phases, tested with Jest, Playwright and axe in CI.'
+        'Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.',
+        'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.',
+        'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.'
       ]
     },
     {
