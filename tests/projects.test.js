@@ -65,6 +65,13 @@ describe('project data', () => {
     expect(lw.start).toBe('Oct 2026');
     expect(lw.end).toBe('Present');
   });
+
+  test('LiteraryWorm lists the command line and MCP server', () => {
+    const lw = P.experience[1];
+    expect(lw.bullets).toContain(
+      'Added a LiteraryWorm command-line tool and an MCP server, so members can connect Claude and other AI assistants to their library with OAuth 2.1; read-only unless they allow it to add books and update reading status.'
+    );
+  });
 });
 
 describe('filterProjects', () => {

@@ -141,7 +141,8 @@
       url: 'https://www.literaryworm.com',
       bullets: [
         'Founded LiteraryWorm, a reading and listening app for ebooks and audiobooks with household profiles.',
-        'Designed, built and deployed the product end to end on React, TypeScript, Supabase and Vercel.'
+        'Designed, built and deployed the product end to end on React, TypeScript, Supabase and Vercel.',
+        'Added a LiteraryWorm command-line tool and an MCP server, so members can connect Claude and other AI assistants to their library with OAuth 2.1; read-only unless they allow it to add books and update reading status.'
       ]
     },
     {
