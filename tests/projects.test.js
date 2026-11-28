@@ -54,7 +54,8 @@ describe('project data', () => {
     expect(ai.bullets).toEqual([
       'Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.',
       'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.',
-      'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.'
+      'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.',
+      'Added a LiteraryWorm AI command-line tool and an MCP server, so authors can connect Claude, ChatGPT and other AI assistants to their books with OAuth 2.1; they can read and draft chapters, notes and story bibles, and every change is kept in version history.'
     ]);
   });
 
