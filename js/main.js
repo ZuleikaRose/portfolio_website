@@ -5,6 +5,20 @@
   const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* GitHub's "Private" label, for a project whose repository is private: a lock and the word. */
+  function privateLabel() {
+    const lock = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    lock.setAttribute('viewBox', '0 0 16 16');
+    lock.setAttribute('aria-hidden', 'true');
+    lock.setAttribute('focusable', 'false');
+    lock.innerHTML = '<path d="M4 6V4.5a4 4 0 1 1 8 0V6h.5A1.5 1.5 0 0 1 14 7.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-6A1.5 1.5 0 0 1 3.5 6H4zm1.5 0h5V4.5a2.5 2.5 0 1 0-5 0V6z"/>';
+    return el('span', { class: 'code-private', title: 'The source code is in a private GitHub repository' }, [
+      el('span', { class: 'visually-hidden', text: 'Code: ' }),
+      lock,
+      document.createTextNode('Private')
+    ]);
+  }
+
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
     Object.entries(attrs || {}).forEach(([k, v]) => {
@@ -103,7 +117,7 @@
             title: p.liveNote || null
           }),
           p.private
-            ? el('span', { class: 'code-private', text: 'Code: private', title: 'The source repository is private' })
+            ? privateLabel()
             : el('a', { href: P.repoUrl(p), target: '_blank', rel: 'noopener', text: 'Code ↗' }),
           more,
           !p.private && el('span', { class: 'repo-stats', 'data-repo': p.repo })
