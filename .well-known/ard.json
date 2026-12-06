@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:www.alicemillage.cv:literaryworm",
+      "displayName": "LiteraryWorm, by Alice Millage: AI agent resources",
+      "type": "application/ai-catalog+json",
+      "url": "https://www.literaryworm.com/.well-known/ard.json",
+      "description": "Alice Millage founded and builds LiteraryWorm, a reading and listening app for ebooks and audiobooks. Its catalog lists two MCP servers: one with no login for the book catalog, authors, series, genres, Help, pricing and What's new, and one for members' libraries, highlights and reading stats after an OAuth login.",
+      "updatedAt": "2026-12-06T00:00:00Z",
+      "tags": ["portfolio", "LiteraryWorm", "MCP", "books"],
+      "representativeQueries": [
+        "what has Alice Millage built",
+        "can an AI assistant search LiteraryWorm's books",
+        "connect Claude to LiteraryWorm"
+      ]
+    }
+  ]
+}

@@ -29,7 +29,8 @@ describe('project data', () => {
     expect(ai.private).toBe(true);
     expect(ai.live).toBe('https://literaryworm.net/');
     expect(ai.tags).toEqual(expect.arrayContaining(['Vite', 'Vercel']));
-    expect(P.projects.filter((p) => p.private).map((p) => p.repo)).toEqual(['literarywormai']);
+    // Private repositories: GitHub's API answers 404 for them, so they get no Code link and no stats lookup.
+    expect(P.projects.filter((p) => p.private).map((p) => p.repo)).toEqual(['literaryworm', 'literarywormai']);
   });
 
   test('every project has its own cover colour that the stylesheet defines', () => {

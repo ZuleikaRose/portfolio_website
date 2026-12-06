@@ -6,6 +6,7 @@
   const projects = [
     {
       repo: 'literaryworm',
+      private: true,
       title: 'LiteraryWorm',
       tagline: 'A reading and listening app for ebooks and audiobooks',
       description:

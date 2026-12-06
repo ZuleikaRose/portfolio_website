@@ -58,6 +58,30 @@ describe('SEO files', () => {
   test('there is a custom 404 page', () => {
     expect(read('404.html')).toContain('Page not found');
   });
+
+  // Agentic Resource Discovery (spec v0.91): an `entries` array, each with an identifier, a display
+  // name, a media type and exactly one of url or data; linked from the page with rel="ard".
+  test('the ARD manifest is valid and linked', () => {
+    const ard = JSON.parse(read('.well-known/ard.json'));
+    expect(ard.entries.length).toBeGreaterThan(0);
+    for (const e of ard.entries) {
+      expect(e.identifier).toMatch(/^urn:air:www\.alicemillage\.cv:[a-z-]+$/);
+      expect(typeof e.displayName).toBe('string');
+      expect(e.type).toMatch(/^application\/[a-z0-9.+-]+$/);
+      expect('url' in e).not.toBe('data' in e);
+      expect(e.representativeQueries.length).toBeGreaterThanOrEqual(2);
+      expect(e.representativeQueries.length).toBeLessThanOrEqual(5);
+    }
+    expect(html).toContain('<link rel="ard" href="/.well-known/ard.json"');
+  });
+
+  // display=optional: the web fonts never swap in after the first paint, so the hero doesn't shift.
+  test('the web fonts load without a late swap', () => {
+    for (const f of ['index.html', '404.html']) {
+      expect(read(f)).toContain('display=optional');
+      expect(read(f)).not.toContain('display=swap');
+    }
+  });
 });
 
 describe('education', () => {
