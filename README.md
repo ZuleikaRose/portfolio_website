@@ -21,6 +21,7 @@ npm test         # Jest: project data, page metadata, SEO files
 | `js/main.js` | Rendering, filters, theme, animations, contact form |
 | `css/styles.css` | Styles, light and dark themes |
 | `404.html`, `robots.txt`, `sitemap.xml` | Custom not-found page and search engine files |
+| `vercel.json` | Response headers: `X-Robots-Tag` on every address (large previews), `noindex` on the 404 page and `/api/`. The page's own robots meta tag allows indexing |
 | `.well-known/ard.json` | Agentic Resource Discovery manifest for AI agents (linked with `rel="ard"`): points to LiteraryWorm's catalog of MCP servers |
 | `assets/og-image.png` | 1200×630 link preview image |
 | `assets/Alice-Millage-Resume.pdf` | Downloadable résumé |

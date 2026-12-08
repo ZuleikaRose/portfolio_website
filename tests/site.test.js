@@ -55,6 +55,26 @@ describe('SEO files', () => {
     expect(read('sitemap.xml')).toContain('<loc>https://www.alicemillage.cv/</loc>');
   });
 
+  test('the page has a robots meta tag allowing indexing with large previews; the 404 page says noindex', () => {
+    expect(html).toContain('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">');
+    expect(read('404.html')).toContain('<meta name="robots" content="noindex">');
+  });
+
+  test('vercel.json sends an X-Robots-Tag header on every address, and noindex on the 404 page and the API', () => {
+    const { headers } = JSON.parse(read('vercel.json'));
+    const tag = (source) => headers.filter((h) => h.source === source).flatMap((h) => h.headers).find((h) => h.key === 'X-Robots-Tag')?.value;
+    const previews = 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    // Vercel's catch-all doesn't always match the bare home page, so "/" has its own rule.
+    expect(tag('/')).toBe(previews);
+    expect(tag('/(.*)')).toBe(previews);
+    // A later rule for the same header replaces the catch-all.
+    const order = headers.map((h) => h.source);
+    expect(tag('/404.html')).toBe('noindex');
+    expect(tag('/api/(.*)')).toBe('noindex');
+    expect(order.indexOf('/404.html')).toBeGreaterThan(order.indexOf('/(.*)'));
+    expect(order.indexOf('/api/(.*)')).toBeGreaterThan(order.indexOf('/(.*)'));
+  });
+
   test('there is a custom 404 page', () => {
     expect(read('404.html')).toContain('Page not found');
   });
