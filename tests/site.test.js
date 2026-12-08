@@ -32,6 +32,14 @@ describe('index.html metadata', () => {
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
   });
 
+  test('its sharing image has alt text for Open Graph and X (Twitter), and the brand and headshot are named', () => {
+    const alt = 'Alice Millage — Air Force veteran, founder and web developer. alicemillage.cv';
+    expect(html).toContain(`<meta property="og:image:alt" content="${alt}">`);
+    expect(html).toContain(`<meta name="twitter:image:alt" content="${alt}">`);
+    expect(html).toContain('<span class="visually-hidden"> Alice Millage, home</span>');
+    expect(html).toContain('alt="Headshot of Alice Millage"');
+  });
+
   test('has hreflang links (English and x-default) to its own address', () => {
     expect(html).toContain('<link rel="alternate" hreflang="en" href="https://www.alicemillage.cv/">');
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://www.alicemillage.cv/">');
