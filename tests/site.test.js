@@ -32,6 +32,11 @@ describe('index.html metadata', () => {
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
   });
 
+  test('has hreflang links (English and x-default) to its own address', () => {
+    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://www.alicemillage.cv/">');
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://www.alicemillage.cv/">');
+  });
+
   test('its JSON-LD is valid JSON describing a Person', () => {
     const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
     const data = JSON.parse(json);
