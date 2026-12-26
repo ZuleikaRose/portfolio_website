@@ -1,0 +1,63 @@
+# Alice Millage
+
+> WordPress & AI full-stack software engineer in Chicago, IL. U.S. Air Force veteran and Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC, building high-performing websites, full-stack web apps and AI-powered automations. Available for client projects and open to full-time roles.
+
+This is the plain-text summary of https://www.alicemillage.cv/, the portfolio of Alice Millage (WordPress & AI Full-Stack Software Engineer). Everything here is also on that page. Last updated 2026-12-26.
+
+- Name: Alice Millage
+- Title: WordPress & AI Full-Stack Software Engineer
+- Location: Chicago, IL, US
+- Availability: Available for client projects and open to full-time roles.
+- Contact: alice.millage@gmail.com, or the contact form at https://www.alicemillage.cv/#contact
+- Currently: Owner of LiteraryWorm AI (https://literaryworm.net/); Owner of LiteraryWorm (https://www.literaryworm.com); Owner of Zuleika LLC (https://zuleikallc.com)
+- Certifications (Anthropic): Claude Code in Action; Claude 101; Claude Platform 101; Introduction to Subagents; AI Capabilities and Limitations
+- Education: Code Platoon, AI Full-Stack Software Engineer (Oct 2026 – Jan 2027); Post University, Computer and Information Sciences, General (2024)
+- Brands helped with product and QA: 1Password, RankMath, Termly, WPDeveloper, Cuppa AI, Brainstorm Force, SEOscribed, Element UI, Codecademy, BNY, 1forone
+
+Quick answers:
+
+- Who is Alice Millage? I’m Alice Millage, a WordPress & AI full-stack software engineer and U.S. Air Force veteran based in Chicago, Illinois. I’m the Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC.
+- What does Alice Millage build? High-performing websites, full-stack web apps, WordPress sites and AI-powered automations. My recent work uses React, TypeScript, Supabase, PostgreSQL and Vercel, with Stripe for payments and the Claude and OpenAI APIs for AI features.
+- Is Alice Millage available for hire? Yes. I’m available for client projects and open to full-time roles. Use the contact form on this page or email alice.millage@gmail.com.
+- What are LiteraryWorm and LiteraryWorm AI? LiteraryWorm (literaryworm.com) is a reading and listening app for ebooks and audiobooks, founded in October 2026. LiteraryWorm AI (literaryworm.net) is an AI publishing dashboard that takes an ebook from idea to a live store listing, with ChatGPT and Claude built in, founded in November 2026.
+- What is Alice Millage’s background? I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 2026 to January 2027) and hold five Anthropic AI certifications.
+
+Experience, newest first:
+
+- Owner, LiteraryWorm AI (Nov 2026 to Present, Chicago, Illinois). Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books. Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export. Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI. Added a LiteraryWorm AI command-line tool and an MCP server, so authors can connect Claude, ChatGPT and other AI assistants to their books with OAuth 2.1; they can read and draft chapters, notes and story bibles, and every change is kept in version history.
+- Owner, LiteraryWorm (Oct 2026 to Present, Chicago, Illinois). Founded LiteraryWorm, a reading and listening app for ebooks and audiobooks with household profiles. Designed, built and deployed the product end to end on React, TypeScript, Supabase and Vercel. Added a LiteraryWorm command-line tool and an MCP server, so members can connect Claude and other AI assistants to their library with OAuth 2.1; read-only unless they allow it to add books and update reading status.
+- Owner | WordPress & AI Full-Stack Software Engineer, Zuleika LLC (Jul 2025 to Present, Chicago, Illinois). Founded a WordPress web development and digital services agency building high-performing sites and AI-powered automations. Found bugs for 1Password to improve user experience; reported bugs and suggested roadmap features for Cuppa AI. Consulted RankMath, WPDeveloper and Termly on features, product strategy and offerings.
+- Founder | JavaScript Web Developer, Zuleika, LLC (Nov 2016 to Mar 2018, Los Angeles, California). Founded a web development services company. Built an Amazon clone on the MEAN stack with Algolia, Stripe and Amazon Web Services. Advised Codecademy on mission direction following a $60M investment.
+- Derivatives Operations Specialist, BNY Mellon (Oct 2013 to Feb 2016, Pittsburgh, Pennsylvania). Reclaimed ~$20M+ a month and saved 3 hours daily through Excel reporting and monitoring of client derivative transactions. Built an algorithm and streamlined ~40 morning reports covering 118 clients and 30–50 failed transactions daily. Verified ~$1.5B+ in daily wires through data quality controls.
+- Asset Servicing Undergraduate Intern, BNY Mellon (May 2013 to Aug 2013, Pittsburgh, Pennsylvania). Business intelligence and market research contributing to ~$20M+ in client contract sales. Pitched a pricing framework that expanded client revenue by $1M+.
+- Engagement Specialist · Technical Support Representative, Accent Marketing (Dec 2008 to May 2012, Monroe, Louisiana). Technical support and sales for WeightWatchers and Boost Mobile customers on Windows and Apple devices. Top salesperson (~$2,577 weekly), “WOW” awards, and featured in the 2009 Boost Mobile newsletter.
+- Senior Associate · Licensed Insurance Agent, Primerica Financial Services (Feb 2007 to Feb 2010, West Monroe, Louisiana). Presented financial services to prospective clients and prepared life insurance proposals.
+- Aerospace Medical Technician, United States Air Force, Pacific Air Forces (Jul 2001 to Aug 2006, Guam · South Korea · Japan). Achieved a 91% Preventive Health Assessment accuracy rate, ranked #1 in Pacific Air Command at Andersen AB, Guam. Raised PIMIR records capture from failing to 75% at Osan AB, South Korea. Administered DoD software security upgrades and clinic tech support at Yokota AB, Japan. Honorable discharge · Former Secret Clearance · Former Licensed EMT.
+
+Skills:
+
+- Frontend: React, Angular, TypeScript, JavaScript, HTML5, CSS3, Vite, EJS
+- WordPress & Commerce: WordPress, SureCart, SureRank, Stripe, SEO (RankMath)
+- Backend: Node.js, Python, Django, Express, Supabase Edge Functions, REST APIs
+- Data: PostgreSQL, Row Level Security, MongoDB, Supabase Auth, CORS, Indexing
+- Cloud & DevOps: Vercel, Cloudflare, AWS S3 / IAM, Docker, GitHub Actions, Git
+- Testing & Quality: Playwright, Jest, Deno, Postman, WCAG 2.2 AA, Bug reporting
+- AI & Automation: Claude Code, Claude API, Subagents, AI automations
+- Business & Finance: Risk Management, Bloomberg Terminal, Derivatives operations, Excel reporting
+
+## Projects
+
+- [LiteraryWorm](https://www.literaryworm.com): A reading and listening app for ebooks and audiobooks. Built with React, TypeScript, Vite, Supabase, PostgreSQL, Vercel (2026). The source code is private. A Netflix-style book discovery app where anyone can browse books and read other readers’ logs, and signed-in members build a personal library, household profiles and reading logs. Book data comes from the Google Books API through Supabase Edge Functions so the API key never reaches the browser, and Row Level Security protects every user’s data.
+- [LiteraryWorm AI](https://literaryworm.net/): An AI publishing dashboard that takes an ebook from idea to a live store listing. Built with React, TypeScript, Vite, Supabase, Vercel, Stripe, Claude API, OpenAI (2026). The source code is private. The Ebook Command Center: one workspace that takes a book from idea to a published listing on Amazon KDP, Apple Books, Google Play Books, Kobo, Barnes & Noble Press, IngramSpark, Draft2Digital and direct checkouts such as Gumroad and SamCart, with ChatGPT and Claude built in. The React and TypeScript app on literaryworm.net has paid plans through Stripe, an AI assistant that runs both models through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), a chapter editor with autosave, version history and a 30-day Bin, manga and webtoon pages, print brochures and flyers, author websites, an events calendar, sales analytics from 14 stores and checkouts, and EPUB 3 export checked by EPUBCheck and DAISY Ace in Vercel Sandboxes. Authors can also connect Claude or ChatGPT to their books through an MCP connector. The plan behind it maps 16 personas and 1,084 user stories with Given/When/Then criteria across 17 build phases.
+- [NetBox](https://front-end-sepia-rho.vercel.app/): A mobile-first streaming app with real TMDB titles. Built with React, Vite, Supabase, Stripe, Playwright, Claude API (2026). Source code: https://github.com/ZuleikaRose/netflix_clone. A streaming app built with React 19, Vite 8 and React Router 7 on Supabase. Real trending and searchable titles from TMDB, profiles with PINs, watch parties over Supabase Realtime, an AI “what should I watch” picker powered by Claude, Stripe donations, a full Spanish translation, and Playwright end-to-end plus WCAG 2.2 AA tests on every user journey.
+- [CPA: Crypto Portfolio App](https://cpa-black.vercel.app): Track the crypto market, unlocks, funding rounds and your portfolio. Built with React, JavaScript, Python, Supabase, PostgreSQL, Vercel (2026). Source code: https://github.com/ZuleikaRose/cryptocurrency_portfolio_app. A responsive single-page app with coin rankings, token unlocks, funding rounds, a watchlist, a manual portfolio and price alerts. Live prices for 34 major coins come from CryptoRank, with price history from Coinbase and Kraken, via scheduled Supabase Edge Functions. Includes a no-signup private demo.
+- [Amazon Clone (MEAN)](https://github.com/ZuleikaRose/angularzuleikav1): A full e-commerce storefront on the MEAN stack. Built with Angular, TypeScript, Node, Express, MongoDB, AWS, Stripe (2018). Source code: https://github.com/ZuleikaRose/angularzuleikav1. An Amazon-style store with product search powered by Algolia, image storage on AWS S3 (IAM and a public bucket), Stripe Checkout, and a REST API built with Express and MongoDB, tested in Postman.
+- [Codedemy](https://github.com/ZuleikaRose/codedemyv1): A Udemy-style online course marketplace. Built with Node, Express, MongoDB, EJS, Stripe (2018). Source code: https://github.com/ZuleikaRose/codedemyv1. An online learning platform with server-rendered EJS views, course video hosting on Wistia, paid enrollment through Stripe, and Mailchimp newsletter sign-ups, backed by Node, Express and MongoDB.
+
+## Links
+
+- [Portfolio](https://www.alicemillage.cv/): The full page, with every project, role and skill
+- [Résumé (PDF)](https://www.alicemillage.cv/assets/Alice-Millage-Resume.pdf): Two pages, US Letter
+- [LinkedIn](https://www.linkedin.com/in/alice-millage-002661392/): Professional profile
+- [GitHub](https://github.com/ZuleikaRose): Public source code
+- [Agentic Resource Discovery manifest](https://www.alicemillage.cv/.well-known/ard.json): Points AI agents to LiteraryWorm’s MCP servers
