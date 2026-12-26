@@ -7,6 +7,30 @@
         {
           "key": "X-Robots-Tag",
           "value": "max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Pm3ySIaADtEN8mtc8/MgWF4JTamBRl6ZJze/8y39gjk=' 'sha256-Mn3ArrIRaRlShcD5TnLvdgk84yfYhxq/Ffa2vnX2RVU=' 'sha256-paudREjvFZ7eRGjhLBT803phsVoJO6ensurOVBwR5A4=' 'sha256-J8R8nDvDGlp3QM6dPSu/caCADyAK7vgnGpTrmLqwN5Q=' https://challenges.cloudflare.com https://analytics.ahrefs.com; style-src 'self' 'sha256-eyJ3HQJh67L+SESVUvZ8vQnYcpSpgIuQH4fH9auGpz8=' 'sha256-WhscCUB9bShrqiaI6eG9RVsqHDm+2ersc8/Ia+oeuqM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://analytics.ahrefs.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         }
       ]
     },
@@ -16,6 +40,30 @@
         {
           "key": "X-Robots-Tag",
           "value": "max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Pm3ySIaADtEN8mtc8/MgWF4JTamBRl6ZJze/8y39gjk=' 'sha256-Mn3ArrIRaRlShcD5TnLvdgk84yfYhxq/Ffa2vnX2RVU=' 'sha256-paudREjvFZ7eRGjhLBT803phsVoJO6ensurOVBwR5A4=' 'sha256-J8R8nDvDGlp3QM6dPSu/caCADyAK7vgnGpTrmLqwN5Q=' https://challenges.cloudflare.com https://analytics.ahrefs.com; style-src 'self' 'sha256-eyJ3HQJh67L+SESVUvZ8vQnYcpSpgIuQH4fH9auGpz8=' 'sha256-WhscCUB9bShrqiaI6eG9RVsqHDm+2ersc8/Ia+oeuqM=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://analytics.ahrefs.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         }
       ]
     },
@@ -34,6 +82,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; frame-ancestors 'none'"
         }
       ]
     },

@@ -187,6 +187,10 @@
     const script = document.createElement('script');
     script.src = TURNSTILE_SRC;
     script.async = true;
+    // Blocked or offline: say so, since no check will appear and the form cannot be sent without it.
+    script.addEventListener('error', () => {
+      note.textContent = 'The verification check didn’t load. Please email alice.millage@gmail.com directly.';
+    });
     document.head.appendChild(script);
   }
   form.addEventListener('focusin', loadTurnstile);
@@ -200,6 +204,12 @@
   } else {
     loadTurnstile();
   }
+
+  // What to say for the errors /api/contact names; anything else gets the general message.
+  const SEND_ERRORS = new Map([
+    ['verification_failed', 'Verification failed. Please try again.'],
+    ['rate_limited', 'Too many tries from this connection. Please wait a few minutes, or email alice.millage@gmail.com directly.'],
+  ]);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -227,9 +237,7 @@
       form.reset();
       note.textContent = 'Thanks! Your message is on its way.';
     } catch (err) {
-      note.textContent = err.message === 'verification_failed'
-        ? 'Verification failed. Please try again.'
-        : 'Sorry, that didn’t send. Please email alice.millage@gmail.com directly.';
+      note.textContent = SEND_ERRORS.get(err.message) || 'Sorry, that didn’t send. Please email alice.millage@gmail.com directly.';
     } finally {
       submitBtn.disabled = false;
       // Tokens are single-use: get a fresh one for any further submission.
