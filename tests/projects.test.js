@@ -5,8 +5,8 @@ describe('project data', () => {
     expect(P.projects.map((p) => p.repo)).toEqual([
       'literaryworm',
       'literarywormai',
-      'cryptocurrency_portfolio_app',
       'netflix_clone',
+      'cryptocurrency_portfolio_app',
       'angularzuleikav1',
       'codedemyv1'
     ]);
