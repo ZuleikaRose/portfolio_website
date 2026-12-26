@@ -149,7 +149,7 @@
     },
     {
       org: 'Zuleika LLC',
-      role: 'Owner | WordPress Web Developer',
+      role: 'Owner | WordPress & AI Full-Stack Software Engineer',
       start: 'Jul 2025',
       end: 'Present',
       location: 'Chicago, Illinois',

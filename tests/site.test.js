@@ -111,6 +111,25 @@ describe('index.html stats', () => {
 });
 
 describe('index.html metadata', () => {
+  // One professional title, wherever it is stated: the page, the experience, the résumé and the sharing image.
+  test('the title is WordPress & AI Full-Stack Software Engineer in Chicago, IL', () => {
+    const title = 'WordPress &amp; AI Full-Stack Software Engineer';
+    expect(html).toContain(`<title>Alice Millage · ${title} in Chicago, IL</title>`);
+    expect(html).toContain(`<meta property="og:title" content="Alice Millage · ${title} in Chicago, IL">`);
+    expect(html).toContain(`<meta name="twitter:title" content="Alice Millage · ${title} in Chicago, IL">`);
+    expect(html).toContain(`<p class="eyebrow">Air Force Veteran · Founder · ${title}</p>`);
+    expect(html.match(/<meta name="description" content="([^"]*)">/)[1]).toContain('WordPress &amp; AI full-stack software engineer in Chicago, IL');
+    expect(html.match(/<meta name="description" content="([^"]*)">/)[1].length).toBeLessThanOrEqual(165);
+    expect(P.experience.find((j) => j.org === 'Zuleika LLC').role).toBe('Owner | WordPress & AI Full-Stack Software Engineer');
+    expect(html).toContain(`<h3>Owner | ${title}</h3>`);
+    const resume = read('assets/src/resume.html');
+    expect(resume).toContain(`<p class="title">Founder · ${title} · U.S.&nbsp;Air&nbsp;Force&nbsp;Veteran</p>`);
+    expect(resume).toContain(`<strong>Owner | ${title}</strong>`);
+    // Two lines in the sharing image, so the title clears the AM mark in its corner.
+    expect(read('assets/src/og-image.html')).toContain(`<p class="eyebrow">Air Force Veteran · Founder<br>${title}</p>`);
+    expect(html + resume).not.toMatch(/WordPress Web Developer|WordPress (?:and|&amp;) JavaScript Web Developer/i);
+  });
+
   test('has a canonical URL and social sharing image', () => {
     expect(html).toContain('<link rel="canonical" href="https://www.alicemillage.cv/">');
     expect(html).toContain('property="og:image" content="https://www.alicemillage.cv/assets/og-image.png"');
@@ -118,7 +137,7 @@ describe('index.html metadata', () => {
   });
 
   test('its sharing image has alt text for Open Graph and X (Twitter), and the brand and headshot are named', () => {
-    const alt = 'Alice Millage — Air Force veteran, founder and web developer. alicemillage.cv';
+    const alt = 'Alice Millage — Air Force veteran, founder, WordPress &amp; AI full-stack software engineer. alicemillage.cv';
     expect(html).toContain(`<meta property="og:image:alt" content="${alt}">`);
     expect(html).toContain(`<meta name="twitter:image:alt" content="${alt}">`);
     expect(html).toContain('<span class="visually-hidden"> Alice Millage, home</span>');
