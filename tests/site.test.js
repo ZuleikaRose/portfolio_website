@@ -500,11 +500,135 @@ describe('contact form honeypot', () => {
     expect(wrap[0]).toMatch(/<input name="website"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
   });
 
+  // A second trap of another kind: a box a person never sees, for bots that tick every box.
+  test('has a hidden, unfocusable newsletter checkbox beside it, and the API treats both as traps', () => {
+    const wrap = form.match(/<div class="contact-hp" aria-hidden="true">[\s\S]*?<\/div>/)[0];
+    expect(wrap).toMatch(/<input name="newsletter" type="checkbox" tabindex="-1" autocomplete="off">/);
+    expect(read('api/contact.js')).toContain("const HONEYPOT_FIELDS = ['website', 'newsletter'];");
+    // Nothing else in the form is hidden this way, and neither trap is required.
+    expect((form.match(/tabindex="-1"/g) || []).length).toBe(2);
+    expect(wrap).not.toMatch(/required/);
+  });
+
   test('is hidden off-screen by the stylesheet', () => {
     expect(read('css/styles.css')).toMatch(/\.contact-hp\s*\{[^}]*left:\s*-10000px/);
   });
 
   test('is skipped by client-side validation', () => {
     expect(read('js/main.js')).toContain("f.closest('.contact-hp')");
+  });
+});
+
+describe('contact form markup', () => {
+  const form = read('index.html').match(/<form[^>]*id="contact-form"[\s\S]*?<\/form>/)[0];
+
+  // Without the script, a form with no method would put the name, email and message in the address bar.
+  test('posts to the API even if the script never runs, and says what to do without JavaScript', () => {
+    expect(form).toMatch(/^<form class="contact-form" id="contact-form" method="post" action="\/api\/contact" novalidate>/);
+    expect(form).toContain('<noscript><p class="form-note">This form needs JavaScript for its spam check. Please email <a href="mailto:' + P.profile.email + '">' + P.profile.email + '</a> instead.</p></noscript>');
+  });
+
+  test('each field has the length limit the API enforces', () => {
+    expect(read('api/contact.js')).toContain('const LIMITS = { name: 200, email: 254, message: 5000 };');
+    expect(form).toContain('<input name="name" autocomplete="name" maxlength="200" required>');
+    expect(form).toContain('<input name="email" type="email" autocomplete="email" maxlength="254" required>');
+    expect(form).toContain('<textarea name="message" rows="4" maxlength="5000" required></textarea>');
+  });
+
+  test('takes no files, and the script shows every result as text', () => {
+    expect(form).not.toMatch(/type="file"|enctype=/);
+    const main = read('js/main.js');
+    expect(main).toContain("fetch('/api/contact', { method: 'POST', body: new URLSearchParams(data) })");
+    expect(main).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/);
+    expect(main).toContain("['rate_limited', 'Too many tries from this connection.");
+    expect(main).toContain("script.addEventListener('error', () => {");
+  });
+});
+
+// vercel.json sends these with every page. The Content-Security-Policy is the one that stops an
+// injected script: it lists where the pages may load from and allows inline code only by its hash.
+describe('security headers', () => {
+  const security = require('../scripts/security-headers.cjs');
+  const config = JSON.parse(read('vercel.json'));
+  const rule = (source) => Object.fromEntries(config.headers.find((h) => h.source === source).headers.map((h) => [h.key, h.value]));
+  const csp = Object.fromEntries(rule('/(.*)')['Content-Security-Policy'].split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
+  const pages = security.PAGES.map((f) => read(f));
+
+  test('vercel.json is in step with the pages (run "npm run render:headers" if this fails)', () => {
+    expect(security.apply(config)).toEqual(config);
+    expect(read('vercel.json')).toBe(JSON.stringify(config, null, 2) + '\n');
+  });
+
+  test('every page gets the full set, on the home page rule and the catch-all alike', () => {
+    for (const source of ['/', '/(.*)']) {
+      expect(rule(source)).toMatchObject({
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+      });
+      expect(rule(source)['Content-Security-Policy']).toBe(rule('/(.*)')['Content-Security-Policy']);
+    }
+    expect(rule('/api/(.*)')['Content-Security-Policy']).toBe("default-src 'none'; frame-ancestors 'none'");
+  });
+
+  test('the policy allows no inline code except by hash, no eval, no plugins, no framing and no wildcard', () => {
+    const policy = rule('/(.*)')['Content-Security-Policy'];
+    expect(policy).not.toMatch(/unsafe-inline|unsafe-eval|unsafe-hashes|\*|http:/);
+    expect(csp['default-src']).toEqual(["'self'"]);
+    expect(csp['object-src']).toEqual(["'none'"]);
+    expect(csp['base-uri']).toEqual(["'self'"]);
+    expect(csp['form-action']).toEqual(["'self'"]);
+    expect(csp['frame-ancestors']).toEqual(["'none'"]);
+    expect(csp['img-src']).toEqual(["'self'", 'data:']);
+    // Only script-src and style-src carry hashes, and data: is allowed for images alone.
+    Object.entries(csp).forEach(([directive, sources]) => {
+      if (directive !== 'img-src') expect({ directive, data: sources.includes('data:') }).toEqual({ directive, data: false });
+    });
+  });
+
+  test('each inline script and style in the pages is allowed by its own hash, and nothing else is', () => {
+    const hash = (text) => "'sha256-" + require('crypto').createHash('sha256').update(text, 'utf8').digest('base64') + "'";
+    const scripts = pages.flatMap((html) => security.inlineBlocks(html, 'script'));
+    const styles = pages.flatMap((html) => security.inlineBlocks(html, 'style'));
+    // index.html: the theme and fonts, the stats and the analytics loader; 404.html: the theme.
+    expect(scripts).toHaveLength(4);
+    expect(styles).toHaveLength(2);
+    expect(csp['script-src'].filter((x) => x.startsWith("'sha256-")).sort()).toEqual(scripts.map(hash).sort());
+    expect(csp['style-src'].filter((x) => x.startsWith("'sha256-")).sort()).toEqual(styles.map(hash).sort());
+    // The structured data is not code and needs no hash.
+    scripts.forEach((text) => expect(text).not.toContain('"@context"'));
+  });
+
+  test('the pages have nothing the policy would block: no event-handler or style attributes, no javascript: links', () => {
+    pages.forEach((html, i) => {
+      const markup = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '');
+      const blocked = markup.match(/<[a-z][^>]*\s(?:on[a-z]+|style)\s*=[^>]*>|javascript:/gi) || [];
+      expect({ page: security.PAGES[i], blocked }).toEqual({ page: security.PAGES[i], blocked: [] });
+    });
+    // The web fonts' stylesheet is switched on by the hashed inline script, not by an onload attribute.
+    expect(read('index.html')).toMatch(/&display=optional" rel="stylesheet" media="print" id="web-fonts">/);
+    expect(read('index.html')).toContain("const fonts = document.getElementById('web-fonts');");
+  });
+
+  test('every other site the pages load from is named, and only those', () => {
+    const origin = (url) => new URL(url).origin;
+    const main = read('js/main.js');
+    const turnstile = origin(main.match(/const TURNSTILE_SRC = '([^']+)'/)[1]);
+    const scriptHosts = pages.flatMap((html) => [...html.matchAll(/<script[^>]*\ssrc="(https:[^"]+)"/g)].map((m) => origin(m[1])));
+    const styleHosts = pages.flatMap((html) => [...html.matchAll(/<link href="(https:[^"]+)"[^>]*rel="stylesheet"/g)].map((m) => origin(m[1])));
+    const fetchHosts = [...main.matchAll(/fetch\('(https:[^']+)'/g)].map((m) => origin(m[1]));
+    expect([...new Set(scriptHosts)]).toEqual(['https://analytics.ahrefs.com']);
+    expect([...new Set(styleHosts)]).toEqual(['https://fonts.googleapis.com']);
+    expect(fetchHosts).toEqual(['https://api.github.com']);
+    const hosts = (directive) => csp[directive].filter((x) => x.startsWith('https:')).sort();
+    expect(hosts('script-src')).toEqual([...new Set(scriptHosts), turnstile].sort());
+    expect(hosts('frame-src')).toEqual([turnstile]);
+    expect(hosts('style-src')).toEqual([...new Set(styleHosts)]);
+    expect(hosts('font-src')).toEqual(['https://fonts.gstatic.com']);
+    expect(hosts('connect-src')).toEqual([...new Set(scriptHosts), ...fetchHosts, turnstile].sort());
+    expect(csp['script-src']).toContain("'self'");
+    expect(csp['connect-src']).toContain("'self'");
   });
 });

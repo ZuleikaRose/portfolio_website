@@ -21,12 +21,22 @@ function mockRes() {
   return res;
 }
 
+// What a browser sends when the page's own script posts the form.
+const browserHeaders = {
+  host: 'www.alicemillage.cv',
+  origin: 'https://www.alicemillage.cv',
+  'sec-fetch-site': 'same-origin',
+  'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+  'x-forwarded-for': '203.0.113.7, 10.0.0.1',
+};
 const req = (body, extra) => ({
   method: 'POST',
-  headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' },
+  headers: browserHeaders,
   body,
   ...extra,
 });
+const withHeaders = (over) => ({ headers: { ...browserHeaders, ...over } });
+const sentEmail = () => JSON.parse(fetch.mock.calls[1][1].body);
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 const verified = (over) => json(200, { success: true, action: 'contact', hostname: 'www.alicemillage.cv', ...over });
@@ -38,6 +48,7 @@ beforeEach(() => {
   delete process.env.CONTACT_TO;
   delete process.env.CONTACT_FROM;
   global.fetch = jest.fn();
+  handler.resetRateLimit();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'info').mockImplementation(() => {});
 });
@@ -77,6 +88,7 @@ test('verifies the token, then emails the message via Resend', async () => {
   expect(email.reply_to).toBe('ada@example.com');
   expect(email.subject).toBe('Portfolio inquiry from Ada Lovelace');
   expect(email.text).toContain('Hello there');
+  expect(res.headers['Cache-Control']).toBe('no-store');
 });
 
 test('honours CONTACT_TO and CONTACT_FROM', async () => {
@@ -178,5 +190,188 @@ describe('honeypot', () => {
     expect(res.statusCode).toBe(200);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(console.info).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['ticked', 'on'],
+    ['given any value', '1'],
+  ])('a %s newsletter box gets the same silent 200', async (_label, value) => {
+    const res = mockRes();
+    await handler(req({ ...goodBody, newsletter: value }), res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ ok: true });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(console.info).toHaveBeenCalledWith('contact: honeypot hit, dropped');
+  });
+});
+
+// A form on another site, or a script on one, must not be able to post through a visitor's browser.
+describe('where the request comes from', () => {
+  test.each([
+    ['another site (Origin)', { origin: 'https://evil.example', 'sec-fetch-site': undefined }],
+    ['another site (Sec-Fetch-Site)', { 'sec-fetch-site': 'cross-site' }],
+    ['a sibling subdomain', { origin: 'https://blog.alicemillage.cv', 'sec-fetch-site': 'same-site' }],
+    ['a sandboxed or file page (Origin: null)', { origin: 'null', 'sec-fetch-site': undefined }],
+    ['the right host on another port', { origin: 'https://www.alicemillage.cv:8443', 'sec-fetch-site': undefined }],
+  ])('refuses a post from %s with 403, before anything is verified', async (_label, over) => {
+    const res = mockRes();
+    await handler(req(goodBody, withHeaders(over)), res);
+    expect(res.statusCode).toBe(403);
+    expect(res.body).toEqual({ ok: false, error: 'forbidden' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['the page itself', {}],
+    ['the host Vercel forwards', { host: 'portfolio-abc.vercel.app', 'x-forwarded-host': 'www.alicemillage.cv' }],
+    ['a client that names no origin (it still needs a valid token)', { origin: undefined, 'sec-fetch-site': undefined }],
+  ])('accepts a post from %s', async (_label, over) => {
+    fetch.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json(200, {}));
+    const res = mockRes();
+    await handler(req(goodBody, withHeaders(over)), res);
+    expect(res.statusCode).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('request shape', () => {
+  test.each([
+    ['JSON', 'application/json'],
+    ['a file upload', 'multipart/form-data; boundary=x'],
+    ['plain text', 'text/plain'],
+    ['no type at all', undefined],
+  ])('answers 415 to %s: only the form\'s own encoding is read', async (_label, type) => {
+    const res = mockRes();
+    await handler(req(goodBody, withHeaders({ 'content-type': type })), res);
+    expect(res.statusCode).toBe(415);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('answers 413 to a body far larger than the form can produce, without reading it', async () => {
+    const res = mockRes();
+    const big = { method: 'POST', headers: { ...browserHeaders, 'content-length': String(64 * 1024 + 1) } };
+    Object.defineProperty(big, 'body', { get: () => { throw new Error('the body was read'); } });
+    await handler(big, res);
+    expect(res.statusCode).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('the largest honest message fits', async () => {
+    fetch.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json(200, {}));
+    const res = mockRes();
+    await handler(req({ ...goodBody, message: '\u6f22'.repeat(5000) }, withHeaders({ 'content-length': '47500' })), res);
+    expect(res.statusCode).toBe(200);
+  });
+
+  test('answers 400 when the body cannot be parsed', async () => {
+    const res = mockRes();
+    const broken = { method: 'POST', headers: browserHeaders };
+    Object.defineProperty(broken, 'body', { get: () => { throw new Error('Invalid body'); } });
+    await handler(broken, res);
+    expect(res.statusCode).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('rate limit', () => {
+  const post = async (ip) => {
+    const res = mockRes();
+    await handler(req({ ...goodBody, 'cf-turnstile-response': undefined }, withHeaders({ 'x-forwarded-for': ip })), res);
+    return res;
+  };
+
+  test('the seventh try from one address in ten minutes gets 429 and a Retry-After; other addresses are unaffected', async () => {
+    for (let i = 0; i < 6; i += 1) expect((await post('198.51.100.1')).statusCode).toBe(403);
+    const limited = await post('198.51.100.1');
+    expect(limited.statusCode).toBe(429);
+    expect(limited.body).toEqual({ ok: false, error: 'rate_limited' });
+    expect(Number(limited.headers['Retry-After'])).toBeGreaterThan(0);
+    expect(Number(limited.headers['Retry-After'])).toBeLessThanOrEqual(600);
+    expect((await post('198.51.100.2')).statusCode).toBe(403);
+  });
+
+  test('a limited address is stopped before the token is checked or anything is sent', async () => {
+    for (let i = 0; i < 6; i += 1) await post('198.51.100.3');
+    const res = mockRes();
+    await handler(req(goodBody, withHeaders({ 'x-forwarded-for': '198.51.100.3' })), res);
+    expect(res.statusCode).toBe(429);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('the count starts again once the ten minutes have passed', async () => {
+    const start = Date.now();
+    const now = jest.spyOn(Date, 'now').mockReturnValue(start);
+    for (let i = 0; i < 7; i += 1) await post('198.51.100.4');
+    expect((await post('198.51.100.4')).statusCode).toBe(429);
+    now.mockReturnValue(start + 10 * 60_000);
+    expect((await post('198.51.100.4')).statusCode).toBe(403);
+  });
+});
+
+describe('what reaches the inbox', () => {
+  const deliver = async (over) => {
+    fetch.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json(200, {}));
+    const res = mockRes();
+    await handler(req({ ...goodBody, ...over }), res);
+    expect(res.statusCode).toBe(200);
+    return sentEmail();
+  };
+
+  test('the message is sent as plain text only, so markup in it is shown, never run', async () => {
+    const email = await deliver({ name: 'Ada <b>L</b>', message: '<script>alert(1)</script> <img src=x onerror=alert(2)>' });
+    expect(email).not.toHaveProperty('html');
+    expect(Object.keys(email).sort()).toEqual(['from', 'reply_to', 'subject', 'text', 'to']);
+    expect(email.text).toContain('<script>alert(1)</script> <img src=x onerror=alert(2)>');
+    expect(email.subject).toBe('Portfolio inquiry from Ada <b>L</b>');
+  });
+
+  test('control characters are removed; tabs and line breaks in the message are kept', async () => {
+    const email = await deliver({ name: 'A\u0000da\u0007\tLovelace\u009b', message: 'one\u0000\u001b[31m\r\n\ttwo\u007f\rthree' });
+    expect(email.subject).toBe('Portfolio inquiry from Ada Lovelace');
+    expect(email.text.startsWith('one[31m\n\ttwo\nthree\n\n')).toBe(true);
+  });
+
+  test('characters that hide or reverse text are removed', async () => {
+    const email = await deliver({ name: 'Ada\u202e\u200b Lovelace\u2066', message: 'invoice\u202Efdp.exe \ufeffsee\u2060 it' });
+    expect(email.subject).toBe('Portfolio inquiry from Ada Lovelace');
+    expect(email.text.startsWith('invoicefdp.exe see it\n\n')).toBe(true);
+  });
+
+  test('a 5,000-character message is accepted however its line breaks are sent', async () => {
+    const lines = Array(1000).fill('abcd').join('\r\n'); // 4,999 characters once CRLF counts as one
+    expect((await deliver({ message: lines + 'e' })).text).toContain('abcd\nabcd');
+  });
+
+  test.each([
+    ['plus tags and subdomains', 'ada.l+site@mail.example.co.uk'],
+  ])('an address with %s is accepted and used as the reply address', async (_label, email) => {
+    expect((await deliver({ email })).reply_to).toBe(email);
+  });
+
+  test.each([
+    ['two addresses', 'ada@example.com,eve@example.com'],
+    ['a comma in the name part', 'ada,eve@example.com'],
+    ['a display name', 'Ada <ada@example.com>'],
+    ['quotes', '"ada"@example.com'],
+    ['a space', 'ada @example.com'],
+    ['a header on a second line', 'ada@example.com\r\nBcc: eve@example.com'],
+    ['no dot in the domain', 'ada@localhost'],
+    ['more than 254 characters', 'a'.repeat(243) + '@example.com'],
+  ])('an address with %s is refused with 400', async (_label, email) => {
+    fetch.mockResolvedValueOnce(verified());
+    const res = mockRes();
+    await handler(req({ ...goodBody, email }), res);
+    expect(res.statusCode).toBe(400);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('a field sent twice (an array) or as an object counts as empty', async () => {
+    for (const over of [{ name: ['Ada', 'Eve'] }, { message: { toString: 'x' } }, { email: ['ada@example.com'] }]) {
+      fetch.mockResolvedValueOnce(verified());
+      const res = mockRes();
+      await handler(req({ ...goodBody, ...over }), res);
+      expect(res.statusCode).toBe(400);
+    }
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });

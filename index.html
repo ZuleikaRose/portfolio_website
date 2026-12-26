@@ -392,7 +392,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Fonts load without blocking the first paint; the system fallback shows until they arrive -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=optional" rel="stylesheet" media="print" id="web-fonts">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=optional" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="css/styles.css">
   <!-- Without JavaScript: show every section and each project's description; hide the controls that need it -->
@@ -400,6 +400,15 @@
   <script>
     // Apply the saved theme before paint to avoid a flash.
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    // The web fonts never hold up the first paint: their stylesheet is fetched as a print one and
+    // switched to every medium once it has arrived. It is done here, not in an onload attribute,
+    // because the page's Content-Security-Policy allows no inline event handlers.
+    (function () {
+      const fonts = document.getElementById('web-fonts');
+      if (!fonts) return;
+      if (fonts.sheet) fonts.media = 'all';
+      else fonts.addEventListener('load', function () { fonts.media = 'all'; });
+    })();
   </script>
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="A3cE2JLi7EHhuYTQYNCHbQ" async></script>
 </head>
@@ -993,15 +1002,18 @@
             <li><a href="assets/Alice-Millage-Resume.pdf" download>Download my résumé (PDF)</a></li>
           </ul>
         </div>
-        <form class="contact-form" id="contact-form" novalidate>
-          <label>Name <input name="name" autocomplete="name" required></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Message <textarea name="message" rows="4" required></textarea></label>
-          <!-- Honeypot: hidden from people and assistive tech; bots that fill every field get dropped server-side. -->
+        <!-- method and action: if the script never runs, the fields are posted, not put in the address bar. -->
+        <form class="contact-form" id="contact-form" method="post" action="/api/contact" novalidate>
+          <label>Name <input name="name" autocomplete="name" maxlength="200" required></label>
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Message <textarea name="message" rows="4" maxlength="5000" required></textarea></label>
+          <!-- Honeypots: hidden from people and assistive tech; bots that fill every field or tick every box get dropped server-side. -->
           <div class="contact-hp" aria-hidden="true">
             <label>Leave this field empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            <label><input name="newsletter" type="checkbox" tabindex="-1" autocomplete="off"> Leave this box unticked</label>
           </div>
           <div class="contact-turnstile" id="contact-turnstile"></div>
+          <noscript><p class="form-note">This form needs JavaScript for its spam check. Please email <a href="mailto:alice.millage@gmail.com">alice.millage@gmail.com</a> instead.</p></noscript>
           <button class="btn btn-primary" type="submit">Send message</button>
           <p class="form-note" id="form-note" role="status"></p>
         </form>
