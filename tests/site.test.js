@@ -83,6 +83,17 @@ describe('experience timeline', () => {
   });
 });
 
+describe('no emoji', () => {
+  // Plain arrows (↗ ↑), middle dots and dashes are text, not emoji.
+  test('the pages, the stylesheet and the content carry no emoji', () => {
+    const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{2705}\u{274C}]/u;
+    ['index.html', '404.html', 'css/styles.css', 'js/projects.js', 'js/main.js'].forEach((f) => {
+      const found = read(f).split('\n').filter((line) => emoji.test(line));
+      expect({ file: f, found }).toEqual({ file: f, found: [] });
+    });
+  });
+});
+
 describe('hero', () => {
   test('says what Alice is available for, with a button to the contact section', () => {
     expect(html).toContain('<p class="availability"><span class="availability-dot" aria-hidden="true"></span>Available for client projects and open to full-time roles.</p>');
