@@ -118,6 +118,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 .hero h1 { font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 4rem); }
 .gradient { background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 56ch; }
+/* What I'm available for, said in plain words under the introduction */
+.availability { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 0.92rem; font-weight: 600; }
+.availability-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 4px color-mix(in srgb, #16a34a 25%, transparent); }
+@media (forced-colors: active) { .availability-dot { background: CanvasText; } }
 /* One fixed line, so the rotating phrase never reflows the hero (no layout shift) */
 .typed-line { margin: 0 0 6px; font-size: clamp(1.15rem, 3.4vw, 1.5rem); color: var(--muted); white-space: nowrap; overflow: hidden; height: 1.6em; line-height: 1.6em; }
 .typed { color: var(--text); font-weight: 600; }
@@ -191,6 +195,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
   border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
 }
+/* Filtered out by the project filters or search (js/main.js) */
+.project-card[hidden] { display: none; }
 .project-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--accent); }
 .project-cover {
   height: 150px; display: grid; place-items: center; font-family: var(--font-display);
@@ -238,7 +244,6 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 .timeline-item h3 { font-size: 1.15rem; margin: 2px 0; }
 .timeline-org { color: var(--muted); font-weight: 500; margin: 0 0 8px; }
 .timeline-item ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.93rem; }
-.timeline-more { margin-top: 4px; }
 
 /* ===== Skills ===== */
 .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin-top: 24px; }
@@ -248,9 +253,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 .skill-card li { font-size: 0.84rem; padding: 4px 10px; border-radius: 999px; background: var(--bg-alt); }
 .cert-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; list-style: none; padding: 0; }
 .cert-list li { display: flex; gap: 10px; align-items: center; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-weight: 500; font-size: 0.92rem; }
-.cert-list li::before { content: '🏅'; }
 .edu-list li { align-items: flex-start; }
-.edu-list li::before { content: '🎓'; }
 .edu-list strong, .edu-list span { display: block; }
 .edu-program { margin-top: 2px; }
 .edu-detail { color: var(--muted); font-weight: 400; font-size: 0.86rem; }

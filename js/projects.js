@@ -43,24 +43,6 @@
       cover: 5
     },
     {
-      repo: 'cryptocurrency_portfolio_app',
-      title: 'CPA: Crypto Portfolio App',
-      tagline: 'Track the crypto market, unlocks, funding rounds and your portfolio',
-      description:
-        'A responsive single-page app with coin rankings, token unlocks, funding rounds, a watchlist, a manual portfolio and price alerts. Live prices for 34 major coins come from CryptoRank, with price history from Coinbase and Kraken, via scheduled Supabase Edge Functions. Includes a no-signup private demo.',
-      highlights: [
-        'Scheduled Edge Functions pull live market data',
-        'Bottom nav on phones, sidebar on desktop',
-        'Hardened Vercel headers and service worker'
-      ],
-      tags: ['React', 'JavaScript', 'Python', 'Supabase', 'PostgreSQL', 'Vercel'],
-      category: 'fullstack',
-      live: 'https://cpa-black.vercel.app',
-      year: 2026,
-      featured: true,
-      cover: 1
-    },
-    {
       repo: 'netflix_clone',
       title: 'NetBox',
       tagline: 'A mobile-first streaming app with real TMDB titles',
@@ -77,6 +59,24 @@
       year: 2026,
       featured: true,
       cover: 2
+    },
+    {
+      repo: 'cryptocurrency_portfolio_app',
+      title: 'CPA: Crypto Portfolio App',
+      tagline: 'Track the crypto market, unlocks, funding rounds and your portfolio',
+      description:
+        'A responsive single-page app with coin rankings, token unlocks, funding rounds, a watchlist, a manual portfolio and price alerts. Live prices for 34 major coins come from CryptoRank, with price history from Coinbase and Kraken, via scheduled Supabase Edge Functions. Includes a no-signup private demo.',
+      highlights: [
+        'Scheduled Edge Functions pull live market data',
+        'Bottom nav on phones, sidebar on desktop',
+        'Hardened Vercel headers and service worker'
+      ],
+      tags: ['React', 'JavaScript', 'Python', 'Supabase', 'PostgreSQL', 'Vercel'],
+      category: 'fullstack',
+      live: 'https://cpa-black.vercel.app',
+      year: 2026,
+      featured: true,
+      cover: 1
     },
     {
       repo: 'angularzuleikav1',
@@ -149,7 +149,7 @@
     },
     {
       org: 'Zuleika LLC',
-      role: 'Owner | WordPress Web Developer',
+      role: 'Owner | WordPress & AI Full-Stack Software Engineer',
       start: 'Jul 2025',
       end: 'Present',
       location: 'Chicago, Illinois',
