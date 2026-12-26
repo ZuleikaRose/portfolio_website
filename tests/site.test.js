@@ -83,6 +83,16 @@ describe('experience timeline', () => {
   });
 });
 
+describe('hero', () => {
+  test('says what Alice is available for, with a button to the contact section', () => {
+    expect(html).toContain('<p class="availability"><span class="availability-dot" aria-hidden="true"></span>Available for client projects and open to full-time roles.</p>');
+    const cta = html.match(/<div class="hero-cta">[\s\S]*?<\/div>/)[0];
+    expect(cta).toContain('<a class="btn btn-ghost" href="#contact">Get in touch</a>');
+    expect(html).toContain('id="contact"');
+    expect(html).toContain('Hiring for a full-time role?');
+  });
+});
+
 describe('index.html stats', () => {
   test('shows 3 companies founded & running', () => {
     expect(html).toMatch(/data-count="3">3<\/span><p>companies founded &amp; running<\/p>/);
