@@ -240,15 +240,68 @@
   const education = [
     {
       school: 'Code Platoon',
+      url: 'https://www.codeplatoon.org',
+      schemaType: 'EducationalOrganization',
       program: 'AI Full-Stack Software Engineer',
       dates: 'Oct 2026 – Jan 2027',
       details: ['Python, Django, React, PostgreSQL, Supabase', 'Project: LiteraryWorm']
     },
     {
       school: 'Post University',
+      url: 'https://post.edu',
+      schemaType: 'CollegeOrUniversity',
       program: 'Computer and Information Sciences, General',
       dates: '2024',
       details: ['128+ credits']
+    }
+  ];
+
+  /* Who the page is about. scripts/render-html.cjs uses it for the structured data (JSON-LD) in
+     index.html and for llms.txt, so search and answer engines get the same facts the page shows. */
+  const profile = {
+    name: 'Alice Millage',
+    givenName: 'Alice',
+    familyName: 'Millage',
+    url: 'https://www.alicemillage.cv/',
+    image: 'https://www.alicemillage.cv/assets/profile.png',
+    resume: 'https://www.alicemillage.cv/assets/Alice-Millage-Resume.pdf',
+    email: 'alice.millage@gmail.com',
+    title: 'WordPress & AI Full-Stack Software Engineer',
+    jobTitle: 'Owner | WordPress & AI Full-Stack Software Engineer',
+    summary:
+      'WordPress & AI full-stack software engineer in Chicago, IL. U.S. Air Force veteran and Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC, building high-performing websites, full-stack web apps and AI-powered automations.',
+    availability: 'Available for client projects and open to full-time roles.',
+    locality: 'Chicago',
+    region: 'IL',
+    country: 'US',
+    certifiedBy: { name: 'Anthropic', url: 'https://www.anthropic.com' },
+    sameAs: ['https://www.linkedin.com/in/alice-millage-002661392/', 'https://github.com/' + GITHUB_USER],
+    knowsAbout: ['WordPress', 'React', 'TypeScript', 'Supabase', 'Python', 'Docker', 'Web accessibility', 'AI automation']
+  };
+
+  /* Quick answers: the questions people and answer engines ask, each answered in a sentence or two.
+     Shown on the page and repeated in the structured data (FAQPage) and llms.txt. Keep every answer
+     true to the rest of the page. */
+  const faq = [
+    {
+      q: 'Who is Alice Millage?',
+      a: 'I’m Alice Millage, a WordPress & AI full-stack software engineer and U.S. Air Force veteran based in Chicago, Illinois. I’m the Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC.'
+    },
+    {
+      q: 'What does Alice Millage build?',
+      a: 'High-performing websites, full-stack web apps, WordPress sites and AI-powered automations. My recent work uses React, TypeScript, Supabase, PostgreSQL and Vercel, with Stripe for payments and the Claude and OpenAI APIs for AI features.'
+    },
+    {
+      q: 'Is Alice Millage available for hire?',
+      a: 'Yes. I’m available for client projects and open to full-time roles. Use the contact form on this page or email alice.millage@gmail.com.'
+    },
+    {
+      q: 'What are LiteraryWorm and LiteraryWorm AI?',
+      a: 'LiteraryWorm (literaryworm.com) is a reading and listening app for ebooks and audiobooks, founded in October 2026. LiteraryWorm AI (literaryworm.net) is an AI publishing dashboard that takes an ebook from idea to a live store listing, with ChatGPT and Claude built in, founded in November 2026.'
+    },
+    {
+      q: 'What is Alice Millage’s background?',
+      a: 'I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 2026 to January 2027) and hold five Anthropic AI certifications.'
     }
   ];
 
@@ -294,6 +347,8 @@
     certifications: certifications,
     education: education,
     brands: brands,
+    profile: profile,
+    faq: faq,
     repoUrl: repoUrl,
     filterProjects: filterProjects,
     tagCounts: tagCounts
