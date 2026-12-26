@@ -175,32 +175,19 @@
   }
   renderProjects();
 
-  /* ---------- Experience timeline ---------- */
+  /* ---------- Experience timeline (every role, newest first) ---------- */
   const timeline = $('#timeline');
-  const VISIBLE = 5;
-  P.experience.forEach((job, idx) => {
+  P.experience.forEach((job) => {
     const org = job.url
       ? el('a', { href: job.url, target: '_blank', rel: EXTERNAL_REL, text: job.org })
       : document.createTextNode(job.org);
-    const item = el('li', { class: 'timeline-item' + (job.end === 'Present' ? ' is-current' : '') }, [
+    timeline.append(el('li', { class: 'timeline-item' + (job.end === 'Present' ? ' is-current' : '') }, [
       el('span', { class: 'timeline-date', text: job.start + ' — ' + job.end }),
       el('h3', { text: job.role }),
       el('p', { class: 'timeline-org' }, [org, document.createTextNode(' · ' + job.location)]),
       el('ul', {}, job.bullets.map((b) => el('li', { text: b })))
-    ]);
-    if (idx >= VISIBLE) item.hidden = true;
-    timeline.append(item);
+    ]));
   });
-  if (P.experience.length > VISIBLE) {
-    const btn = el('button', { class: 'btn btn-ghost timeline-more', type: 'button', 'aria-expanded': 'false', text: 'Show full career history' });
-    btn.addEventListener('click', () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      $$('.timeline-item', timeline).forEach((li, i) => { if (i >= VISIBLE) li.hidden = !open; });
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Show less' : 'Show full career history';
-    });
-    timeline.after(btn);
-  }
 
   /* ---------- Typed hero phrase ---------- */
   const typed = $('.typed');

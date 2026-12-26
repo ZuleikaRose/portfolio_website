@@ -13,9 +13,13 @@ describe('project notes', () => {
 });
 
 describe('experience timeline', () => {
-  test('shows the first 5 roles before "Show full career history"', () => {
-    expect(read('js/main.js')).toMatch(/const VISIBLE = 5;/);
-    expect(P.experience.length).toBeGreaterThan(5);
+  test('shows the whole career history, from the newest role back to the Air Force, with nothing behind a button', () => {
+    const main = read('js/main.js');
+    expect(main).not.toMatch(/VISIBLE|timeline-more|career history/);
+    expect(read('css/styles.css')).not.toContain('timeline-more');
+    expect(P.experience).toHaveLength(9);
+    expect(P.experience[5]).toMatchObject({ org: 'BNY Mellon', role: 'Asset Servicing Undergraduate Intern' });
+    expect(P.experience[8]).toMatchObject({ org: 'United States Air Force, Pacific Air Forces', role: 'Aerospace Medical Technician' });
   });
 });
 
