@@ -50,5 +50,7 @@ Keep the résumé in step with `js/projects.js`, and update `<lastmod>` in `site
   descriptions), and the "At a glance" numbers are real in the HTML; with JavaScript they count up from 0.
 - **Analytics:** Vercel Web Analytics (cookieless) is enabled for the project; the page loads its script only on
   `alicemillage.cv`. View it in the Vercel dashboard → portfolio-website → Analytics.
-- **Photo:** `assets/profile.png` (360×360, cropped from the full headshot) is shown in the About card; the "AM"
-  monogram style (`.portrait-monogram`) remains as a fallback.
+- **Photo:** `assets/profile.webp` (360×360, about 12 KB) is shown in the About card. It is made from
+  `assets/profile.png` (cropped from the full headshot), which the JSON-LD still names as the image:
+  `ffmpeg -i assets/profile.png -c:v libwebp -quality 86 assets/profile.webp`. The "AM" monogram style
+  (`.portrait-monogram`) remains as a fallback.

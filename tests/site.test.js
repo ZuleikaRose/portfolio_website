@@ -137,6 +137,12 @@ describe('index.html metadata', () => {
     expect(data.name).toBe('Alice Millage');
   });
 
+  // The About card shows it at 112 to 120 CSS pixels; the PNG it was made from is 255 KB.
+  test('the headshot is a small WebP file', () => {
+    expect(html).toContain('<img src="assets/profile.webp" alt="Headshot of Alice Millage" width="120" height="120"');
+    expect(fs.statSync(path.join(root, 'assets/profile.webp')).size).toBeLessThan(30 * 1024);
+  });
+
   test('every local asset it links to exists', () => {
     const refs = [...html.matchAll(/(?:href|src)="((?:assets|css|js)\/[^"]+)"/g)].map((m) => m[1]);
     expect(refs.length).toBeGreaterThan(0);
