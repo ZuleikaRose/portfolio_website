@@ -119,8 +119,8 @@ describe('quick answers', () => {
     expect(answers).toContain(airForce.role + ' from ' + airForce.start.slice(-4) + ' to ' + airForce.end.slice(-4));
     expect([job('BNY Mellon').start.slice(-4), job('BNY Mellon').end.slice(-4)]).toEqual(['2013', '2016']);
     expect(answers).toContain('BNY Mellon from 2013 to 2016');
-    expect(P.certifications).toHaveLength(5);
-    expect(answers).toContain('five Anthropic AI certifications');
+    expect(P.certifications).toHaveLength(8);
+    expect(answers).toContain('eight Anthropic AI certifications');
     expect(P.education[0]).toMatchObject({ school: 'Code Platoon', program: 'AI Full-Stack Software Engineer', dates: 'Oct 5, 2026 – May 14, 2027' });
     expect(answers).toContain('Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027)');
   });
@@ -408,7 +408,7 @@ describe('education', () => {
 
   test('the résumé includes the LiteraryWorm AI role and project', () => {
     const resume = read('assets/src/resume.html');
-    expect(resume).toContain('Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC');
+    expect(resume).toContain('Owner of LiteraryWorm AI, LiteraryWorm and Zuleika LLC');
     expect(resume).toContain('Nov 2026 – Present · Chicago, IL</span></div>\n  <div class="org">LiteraryWorm AI — literaryworm.net</div>');
     expect(resume).toContain('Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.');
     expect(resume).toContain('Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.');
@@ -417,7 +417,33 @@ describe('education', () => {
   });
 
   test('the sharing image names LiteraryWorm AI', () => {
-    expect(read('assets/src/og-image.html')).toContain('Owner of LiteraryWorm, LiteraryWorm AI &amp; Zuleika LLC');
+    expect(read('assets/src/og-image.html')).toContain('Owner of LiteraryWorm AI, LiteraryWorm &amp; Zuleika LLC');
+  });
+
+  test('the companies are named in one order everywhere: LiteraryWorm AI, LiteraryWorm, Zuleika LLC', () => {
+    const order = 'Owner of LiteraryWorm AI, LiteraryWorm and Zuleika LLC';
+    expect(html.match(/<meta name="description" content="([^"]*)">/)[1]).toContain(order);
+    expect(P.profile.summary).toContain(order);
+    expect(P.faq[0].a).toContain(order);
+    const lead = html.match(/<p class="lead">([\s\S]*?)<\/p>/)[1];
+    expect(lead.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+      .toBe('For modern businesses, as Owner of LiteraryWorm AI, LiteraryWorm and Zuleika LLC, based in Chicago.');
+    expect(html).toContain('Owner of <strong>LiteraryWorm AI</strong>, <strong>LiteraryWorm</strong> and <strong>Zuleika LLC</strong>');
+    const card = html.match(/companies: \[([\s\S]*?)\]/)[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    expect(card).toBe("'LiteraryWorm AI', 'LiteraryWorm', 'Zuleika LLC'");
+    expect(html).not.toContain('LiteraryWorm, LiteraryWorm AI and Zuleika LLC');
+    expect(read('llms.txt')).not.toContain('LiteraryWorm, LiteraryWorm AI and Zuleika LLC');
+  });
+
+  test('the résumé lists the same certifications as the page', () => {
+    const resume = read('assets/src/resume.html');
+    const line = resume.match(/<h2>Certifications<\/h2>\s*<p>([^<]*)<\/p>/)[1];
+    expect(line.split(' · ')).toEqual(P.certifications);
+    expect(P.certifications).toEqual([
+      'Claude Code in Action', 'Claude Code 101', 'Claude 101', 'Claude Platform 101',
+      'Introduction to Subagents', 'Introduction to Claude Cowork', 'AI Capabilities and Limitations',
+      'AI Fluency for Students'
+    ]);
   });
 
   test('the résumé contact line links literaryworm.net', () => {
