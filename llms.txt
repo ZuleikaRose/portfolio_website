@@ -11,7 +11,7 @@ This is the plain-text summary of https://www.alicemillage.cv/, the portfolio of
 - Contact: alice.millage@gmail.com, or the contact form at https://www.alicemillage.cv/#contact
 - Currently: Owner of LiteraryWorm AI (https://literaryworm.net/); Owner of LiteraryWorm (https://www.literaryworm.com); Owner of Zuleika LLC (https://zuleikallc.com)
 - Certifications (Anthropic): Claude Code in Action; Claude 101; Claude Platform 101; Introduction to Subagents; AI Capabilities and Limitations
-- Education: Code Platoon, AI Full-Stack Software Engineer (Oct 2026 – Jan 2027); Post University, Computer and Information Sciences, General (2024)
+- Education: Code Platoon, AI Full-Stack Software Engineer (Oct 5, 2026 – May 14, 2027); Post University, Computer and Information Sciences, General (2024)
 - Brands helped with product and QA: 1Password, RankMath, Termly, WPDeveloper, Cuppa AI, Brainstorm Force, SEOscribed, Element UI, Codecademy, BNY, 1forone
 
 Quick answers:
@@ -20,7 +20,7 @@ Quick answers:
 - What does Alice Millage build? High-performing websites, full-stack web apps, WordPress sites and AI-powered automations. My recent work uses React, TypeScript, Supabase, PostgreSQL and Vercel, with Stripe for payments and the Claude and OpenAI APIs for AI features.
 - Is Alice Millage available for hire? Yes. I’m available for client projects and open to full-time roles. Use the contact form on this page or email alice.millage@gmail.com.
 - What are LiteraryWorm and LiteraryWorm AI? LiteraryWorm (literaryworm.com) is a reading and listening app for ebooks and audiobooks, founded in October 2026. LiteraryWorm AI (literaryworm.net) is an AI publishing dashboard that takes an ebook from idea to a live store listing, with ChatGPT and Claude built in, founded in November 2026.
-- What is Alice Millage’s background? I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 2026 to January 2027) and hold five Anthropic AI certifications.
+- What is Alice Millage’s background? I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027) and hold five Anthropic AI certifications.
 
 Experience, newest first:
 

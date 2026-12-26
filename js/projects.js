@@ -243,7 +243,7 @@
       url: 'https://www.codeplatoon.org',
       schemaType: 'EducationalOrganization',
       program: 'AI Full-Stack Software Engineer',
-      dates: 'Oct 2026 – Jan 2027',
+      dates: 'Oct 5, 2026 – May 14, 2027',
       details: ['Python, Django, React, PostgreSQL, Supabase', 'Project: LiteraryWorm']
     },
     {
@@ -301,7 +301,7 @@
     },
     {
       q: 'What is Alice Millage’s background?',
-      a: 'I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 2026 to January 2027) and hold five Anthropic AI certifications.'
+      a: 'I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027) and hold five Anthropic AI certifications.'
     }
   ];
 

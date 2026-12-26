@@ -121,8 +121,8 @@ describe('quick answers', () => {
     expect(answers).toContain('BNY Mellon from 2013 to 2016');
     expect(P.certifications).toHaveLength(5);
     expect(answers).toContain('five Anthropic AI certifications');
-    expect(P.education[0]).toMatchObject({ school: 'Code Platoon', program: 'AI Full-Stack Software Engineer', dates: 'Oct 2026 – Jan 2027' });
-    expect(answers).toContain('Code Platoon’s AI Full-Stack Software Engineer program (October 2026 to January 2027)');
+    expect(P.education[0]).toMatchObject({ school: 'Code Platoon', program: 'AI Full-Stack Software Engineer', dates: 'Oct 5, 2026 – May 14, 2027' });
+    expect(answers).toContain('Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027)');
   });
 });
 
@@ -397,7 +397,7 @@ describe('SEO files', () => {
 describe('education', () => {
   test('lists Code Platoon and Post University with their details', () => {
     const cp = P.education.find((e) => e.school === 'Code Platoon');
-    expect(cp).toMatchObject({ program: 'AI Full-Stack Software Engineer', dates: 'Oct 2026 – Jan 2027' });
+    expect(cp).toMatchObject({ program: 'AI Full-Stack Software Engineer', dates: 'Oct 5, 2026 – May 14, 2027' });
     expect(cp.details).toContain('Python, Django, React, PostgreSQL, Supabase');
     expect(cp.details).toContain('Project: LiteraryWorm');
     const post = P.education.find((e) => e.school === 'Post University');
@@ -456,7 +456,7 @@ describe('education', () => {
     expect(resume).toContain('Post University');
     expect(resume).toContain('128+ credits');
     expect(resume).toContain('AI Full-Stack Software Engineer');
-    expect(resume).toContain('Oct 2026 – Jan 2027');
+    expect(resume).toContain('Oct 5, 2026 – May 14, 2027');
     expect(resume.replace(/<[^>]+>/g, '')).toContain('Python, Django, React, PostgreSQL, Supabase · Project: LiteraryWorm');
     expect(resume).toContain('Computer and Information Sciences, General');
     expect(resume).not.toMatch(/<img\b/);
