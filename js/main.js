@@ -4,34 +4,6 @@
   const $ = (sel, ctx) => (ctx || document).querySelector(sel);
   const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Every link to another site: nofollow for search engines, noopener because it opens a new tab. */
-  const EXTERNAL_REL = 'nofollow noopener';
-
-  /* GitHub's "Private" label, for a project whose repository is private: a lock and the word. */
-  function privateLabel() {
-    const lock = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    lock.setAttribute('viewBox', '0 0 16 16');
-    lock.setAttribute('aria-hidden', 'true');
-    lock.setAttribute('focusable', 'false');
-    lock.innerHTML = '<path d="M4 6V4.5a4 4 0 1 1 8 0V6h.5A1.5 1.5 0 0 1 14 7.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-6A1.5 1.5 0 0 1 3.5 6H4zm1.5 0h5V4.5a2.5 2.5 0 1 0-5 0V6z"/>';
-    return el('span', { class: 'code-private', title: 'The source code is in a private GitHub repository' }, [
-      el('span', { class: 'visually-hidden', text: 'Code: ' }),
-      lock,
-      document.createTextNode('Private')
-    ]);
-  }
-
-  function el(tag, attrs, children) {
-    const node = document.createElement(tag);
-    Object.entries(attrs || {}).forEach(([k, v]) => {
-      if (v == null || v === false) return;
-      if (k === 'text') node.textContent = v;
-      else if (k === 'class') node.className = v;
-      else node.setAttribute(k, v === true ? '' : v);
-    });
-    (children || []).forEach((c) => c && node.append(c));
-    return node;
-  }
 
   /* ---------- Theme ---------- */
   const themeBtn = $('.theme-toggle');
@@ -59,80 +31,31 @@
   $$('a', navLinks).forEach((a) => a.addEventListener('click', () => setNav(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNav(false); });
 
-  /* ---------- Brands, skills, education, certifications ---------- */
-  P.brands.forEach((b) => $('#brand-list').append(el('li', { text: b })));
-
-  Object.entries(P.skills).forEach(([group, items]) => {
-    $('#skills-grid').append(
-      el('article', { class: 'skill-card' }, [
-        el('h3', { text: group }),
-        el('ul', {}, items.map((s) => el('li', { text: s })))
-      ])
-    );
-  });
-  P.education.forEach((e) => $('#edu-list').append(
-    el('li', {}, [
-      el('div', {}, [
-        el('strong', { text: e.school }),
-        el('span', { class: 'edu-detail', text: e.dates }),
-        el('span', { class: 'edu-program', text: e.program }),
-        ...e.details.map((d) => el('span', { class: 'edu-detail', text: d }))
-      ])
-    ])
-  ));
-  P.certifications.forEach((c) => $('#cert-list').append(el('li', { text: c })));
-
   /* ---------- Projects ---------- */
+  /* The cards, like the experience, skills, education and certifications, are already in index.html:
+     scripts/render-html.cjs writes them there from js/projects.js. Here the cards only get their
+     behaviour: the filters, the search and the Details buttons. */
   const grid = $('#project-grid');
   const empty = $('#project-empty');
   const search = $('#project-search');
+  const cards = $$('.project-card', grid);
   let activeFilter = 'all';
 
-  function projectCard(p) {
-    const i = p.cover != null ? p.cover : P.projects.indexOf(p);
-    const desc = el('p', { class: 'project-desc', id: 'desc-' + p.repo, text: p.description, hidden: true });
-    const more = el('button', { class: 'link-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': desc.id, text: 'Details' });
+  cards.forEach((card) => {
+    const more = $('.link-btn', card);
+    const desc = $('.project-desc', card);
     more.addEventListener('click', () => {
       const open = more.getAttribute('aria-expanded') !== 'true';
       more.setAttribute('aria-expanded', String(open));
       more.textContent = open ? 'Less' : 'Details';
       desc.hidden = !open;
     });
+  });
 
-    return el('article', { class: 'project-card' }, [
-      el('div', { class: 'project-cover c' + i, 'aria-hidden': 'true', text: p.title }),
-      el('div', { class: 'project-body' }, [
-        el('div', { class: 'project-meta' }, [
-          el('span', { class: 'badge', text: p.featured ? 'Featured' : 'Classic' }),
-          el('span', { text: String(p.year) })
-        ]),
-        el('h3', { text: p.title }),
-        el('p', { class: 'project-tagline', text: p.tagline }),
-        desc,
-        el('ul', { class: 'project-highlights' }, p.highlights.map((h) => el('li', { text: h }))),
-        el('ul', { class: 'tags', 'aria-label': 'Technologies' }, p.tags.map((t) => el('li', { text: t }))),
-        p.liveNote && el('p', { class: 'live-note', text: p.liveNote }),
-        el('div', { class: 'project-links' }, [
-          p.live && el('a', {
-            href: p.live, target: '_blank', rel: EXTERNAL_REL,
-            text: p.liveNote ? 'Live demo (under review) ↗' : 'Live site ↗',
-            title: p.liveNote || null
-          }),
-          p.private
-            ? privateLabel()
-            : el('a', { href: P.repoUrl(p), target: '_blank', rel: EXTERNAL_REL, text: 'Code ↗' }),
-          more,
-          !p.private && el('span', { class: 'repo-stats', 'data-repo': p.repo })
-        ])
-      ])
-    ]);
-  }
-
-  function renderProjects() {
-    const list = P.filterProjects(P.projects, activeFilter, search.value);
-    grid.replaceChildren(...list.map(projectCard));
-    empty.hidden = list.length > 0;
-    fillRepoStats();
+  function showProjects() {
+    const shown = P.filterProjects(P.projects, activeFilter, search.value).map((p) => p.repo);
+    cards.forEach((card) => { card.hidden = !shown.includes(card.dataset.repo); });
+    empty.hidden = shown.length > 0;
   }
 
   $$('.filter').forEach((btn) => {
@@ -142,51 +65,31 @@
         b.classList.toggle('is-active', b === btn);
         b.setAttribute('aria-pressed', String(b === btn));
       });
-      renderProjects();
+      showProjects();
     });
   });
-  search.addEventListener('input', renderProjects);
+  search.addEventListener('input', showProjects);
 
   /* Live "last updated" from the public GitHub API (cached per session). */
-  const repoCache = {};
-  function fillRepoStats() {
-    $$('.repo-stats', grid).forEach((span) => {
-      const repo = span.dataset.repo;
-      const show = (data) => {
-        if (!data || !data.pushed_at) return;
-        const d = new Date(data.pushed_at);
-        span.textContent = 'Updated ' + d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-      };
-      if (repoCache[repo]) return show(repoCache[repo]);
-      let cached = null;
-      try { cached = JSON.parse(sessionStorage.getItem('repo:' + repo)); } catch (e) { /* ignore */ }
-      if (cached) { repoCache[repo] = cached; return show(cached); }
-      fetch('https://api.github.com/repos/' + P.GITHUB_USER + '/' + repo)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!data) return;
-          const slim = { pushed_at: data.pushed_at };
-          repoCache[repo] = slim;
-          try { sessionStorage.setItem('repo:' + repo, JSON.stringify(slim)); } catch (e) { /* ignore */ }
-          show(slim);
-        })
-        .catch(() => { /* offline or rate-limited: stats are optional */ });
-    });
-  }
-  renderProjects();
-
-  /* ---------- Experience timeline (every role, newest first) ---------- */
-  const timeline = $('#timeline');
-  P.experience.forEach((job) => {
-    const org = job.url
-      ? el('a', { href: job.url, target: '_blank', rel: EXTERNAL_REL, text: job.org })
-      : document.createTextNode(job.org);
-    timeline.append(el('li', { class: 'timeline-item' + (job.end === 'Present' ? ' is-current' : '') }, [
-      el('span', { class: 'timeline-date', text: job.start + ' — ' + job.end }),
-      el('h3', { text: job.role }),
-      el('p', { class: 'timeline-org' }, [org, document.createTextNode(' · ' + job.location)]),
-      el('ul', {}, job.bullets.map((b) => el('li', { text: b })))
-    ]));
+  $$('.repo-stats', grid).forEach((span) => {
+    const repo = span.dataset.repo;
+    const show = (data) => {
+      if (!data || !data.pushed_at) return;
+      const d = new Date(data.pushed_at);
+      span.textContent = 'Updated ' + d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    };
+    let cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem('repo:' + repo)); } catch (e) { /* ignore */ }
+    if (cached) return show(cached);
+    fetch('https://api.github.com/repos/' + P.GITHUB_USER + '/' + repo)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const slim = { pushed_at: data.pushed_at };
+        try { sessionStorage.setItem('repo:' + repo, JSON.stringify(slim)); } catch (e) { /* ignore */ }
+        show(slim);
+      })
+      .catch(() => { /* offline or rate-limited: stats are optional */ });
   });
 
   /* ---------- Typed hero phrase ---------- */

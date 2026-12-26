@@ -5,6 +5,64 @@ const P = require('../js/projects.js');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+const { render, esc } = require('../scripts/render-html.cjs');
+const count = (re) => (html.match(re) || []).length;
+
+// The page must read complete without JavaScript: scripts/render-html.cjs writes the content in
+// js/projects.js into index.html, and js/main.js only adds behaviour to it.
+describe('content in the HTML', () => {
+  test('index.html is in step with js/projects.js (run "npm run render:html" if this fails)', () => {
+    const raw = read('index.html');
+    expect(render(raw) === raw).toBe(true);
+  });
+
+  test('every project, role, skill, school, certification and brand is in the HTML itself', () => {
+    expect(count(/<article class="project-card" data-repo="/g)).toBe(P.projects.length);
+    expect(count(/<li class="timeline-item/g)).toBe(P.experience.length);
+    expect(count(/<article class="skill-card">/g)).toBe(Object.keys(P.skills).length);
+    P.projects.forEach((p) => {
+      expect(html).toContain('<h3>' + esc(p.title) + '</h3>');
+      expect(html).toContain(esc(p.tagline));
+      expect(html).toContain(esc(p.description));
+      p.highlights.concat(p.tags).forEach((x) => expect(html).toContain('<li>' + esc(x) + '</li>'));
+    });
+    P.experience.forEach((job) => {
+      expect(html).toContain('<h3>' + esc(job.role) + '</h3>');
+      expect(html).toContain(esc(job.org));
+      job.bullets.forEach((b) => expect(html).toContain('<li>' + esc(b) + '</li>'));
+    });
+    Object.values(P.skills).flat().concat(P.certifications, P.brands)
+      .forEach((x) => expect(html).toContain('<li>' + esc(x) + '</li>'));
+    P.education.forEach((e) => {
+      expect(html).toContain('<strong>' + esc(e.school) + '</strong>');
+      expect(html).toContain(esc(e.program));
+    });
+  });
+
+  test('the projects appear in the order of js/projects.js, each with its own cover', () => {
+    const repos = [...html.matchAll(/<article class="project-card" data-repo="([^"]+)">\s*<div class="project-cover c(\d+)"/g)];
+    expect(repos.map((m) => m[1])).toEqual(P.projects.map((p) => p.repo));
+    expect(repos.map((m) => Number(m[2]))).toEqual(P.projects.map((p) => p.cover));
+  });
+
+  test('js/main.js builds none of it: it filters the cards and wires the Details buttons', () => {
+    const main = read('js/main.js');
+    expect(main).not.toMatch(/createElement|innerHTML|replaceChildren|\.append\(/);
+    expect(main).toContain("card.hidden = !shown.includes(card.dataset.repo)");
+    expect(read('css/styles.css')).toMatch(/\.project-card\[hidden\]\s*\{\s*display:\s*none/);
+  });
+
+  test('without JavaScript every section and project description shows', () => {
+    const noscript = read('index.html').match(/<noscript><style>([^<]*)<\/style><\/noscript>/)[1];
+    expect(noscript).toContain('.reveal { opacity: 1; transform: none; }');
+    expect(noscript).toContain('.project-desc[hidden] { display: block; }');
+  });
+
+  test('says how many projects there are', () => {
+    expect(P.projects).toHaveLength(6);
+    expect(html).toContain("Six projects I'm proud of");
+  });
+});
 
 describe('project notes', () => {
   test('a liveNote only appears on a project with a live link', () => {
@@ -18,6 +76,8 @@ describe('experience timeline', () => {
     expect(main).not.toMatch(/VISIBLE|timeline-more|career history/);
     expect(read('css/styles.css')).not.toContain('timeline-more');
     expect(P.experience).toHaveLength(9);
+    expect(count(/<li class="timeline-item/g)).toBe(9);
+    expect(html).not.toMatch(/<li class="timeline-item[^>]*hidden/);
     expect(P.experience[5]).toMatchObject({ org: 'BNY Mellon', role: 'Asset Servicing Undergraduate Intern' });
     expect(P.experience[8]).toMatchObject({ org: 'United States Air Force, Pacific Air Forces', role: 'Aerospace Medical Technician' });
   });
@@ -25,7 +85,18 @@ describe('experience timeline', () => {
 
 describe('index.html stats', () => {
   test('shows 3 companies founded & running', () => {
-    expect(html).toMatch(/data-count="3">0<\/span><p>companies founded &amp; running<\/p>/);
+    expect(html).toMatch(/data-count="3">3<\/span><p>companies founded &amp; running<\/p>/);
+  });
+
+  // No "0 years of experience" for a reader or crawler without JavaScript; with it they count up from 0.
+  test('the HTML holds the real numbers, which match the content', () => {
+    const stats = [...html.matchAll(/<span class="stat-num" data-count="(\d+)">(\d+)<\/span>(?:<span class="stat-suffix">\+<\/span>)?<p>([^<]+)<\/p>/g)];
+    expect(stats).toHaveLength(4);
+    stats.forEach(([, target, shown]) => expect(shown).toBe(target));
+    const value = (label) => Number(stats.find((m) => m[3].startsWith(label))[1]);
+    expect(value('brands assisted')).toBe(P.brands.length);
+    expect(value('Anthropic AI certifications')).toBe(P.certifications.length);
+    expect(html).toMatch(/document\.querySelectorAll\('\.stat-num'\)\.forEach\(function \(n\) \{ n\.textContent = '0'; \}\);/);
   });
 });
 
@@ -110,20 +181,16 @@ describe('SEO files', () => {
         }
       }
     }
-    expect(external).toHaveLength(10);
+    // 10 written by hand, and the ones scripts/render-html.cjs writes: live sites, GitHub code, employers.
+    const generated = [...P.projects.map((p) => p.live), ...P.projects.filter((p) => !p.private).map(P.repoUrl), ...P.experience.map((j) => j.url)].filter(Boolean);
+    expect(generated).toHaveLength(11);
+    generated.forEach((url) => expect({ url, external: isExternal(url), linked: external.includes(url) }).toEqual({ url, external: true, linked: true }));
+    expect(external).toHaveLength(10 + generated.length);
     expect(external.join(' ')).not.toContain('/blog');
     expect(html).not.toContain('zuleikallc.com/blog');
 
-    // The links js/main.js builds (live sites, GitHub code, employers) all go to other sites.
-    const main = read('js/main.js');
-    expect(main).toContain("const EXTERNAL_REL = 'nofollow noopener';");
-    const built = [...main.matchAll(/el\('a', \{[^}]*\}/g)].map((m) => m[0]);
-    expect(built).toHaveLength(3);
-    built.forEach((a) => expect(a).toMatch(/target: '_blank', rel: EXTERNAL_REL\b/));
-    expect(main).not.toMatch(/rel: '/);
-    [...P.projects.map((p) => p.live), ...P.projects.map(P.repoUrl), ...P.experience.map((j) => j.url)]
-      .filter(Boolean)
-      .forEach((url) => expect({ url, external: isExternal(url) }).toEqual({ url, external: true }));
+    expect(read('scripts/render-html.cjs')).toContain("const EXTERNAL = 'target=\"_blank\" rel=\"nofollow noopener\"';");
+    expect(read('js/main.js')).not.toMatch(/\brel\b|_blank/);
   });
 
   test('there is a custom 404 page', () => {

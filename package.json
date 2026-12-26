@@ -5,6 +5,7 @@
   "description": "Alice Millage portfolio website (static HTML/CSS/JS)",
   "scripts": {
     "start": "npx --yes serve -l 5500 .",
+    "render:html": "node scripts/render-html.cjs",
     "test": "jest"
   },
   "devDependencies": {

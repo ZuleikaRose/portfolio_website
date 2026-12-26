@@ -191,6 +191,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
   border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
   transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
 }
+/* Filtered out by the project filters or search (js/main.js) */
+.project-card[hidden] { display: none; }
 .project-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--accent); }
 .project-cover {
   height: 150px; display: grid; place-items: center; font-family: var(--font-display);

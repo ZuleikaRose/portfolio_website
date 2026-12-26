@@ -31,10 +31,16 @@ describe('project data', () => {
     expect(ai.tags).toEqual(expect.arrayContaining(['Vite', 'Vercel']));
     // Private repositories: GitHub's API answers 404 for them, so they get no Code link and no stats lookup.
     expect(P.projects.filter((p) => p.private).map((p) => p.repo)).toEqual(['literaryworm', 'literarywormai']);
-    // Their cards show GitHub's "Private" label (a lock and the word), heard as "Code: Private".
-    const main = require('fs').readFileSync(require('path').join(__dirname, '../js/main.js'), 'utf8');
-    expect(main).toContain("document.createTextNode('Private')");
-    expect(main).toContain("text: 'Code: '");
+    // Their cards show GitHub's "Private" label (a lock and the word), heard as "Code: Private", and no Code link.
+    const page = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+    const card = (repo) => page.match(new RegExp('<article class="project-card" data-repo="' + repo + '">[\\s\\S]*?</article>'))[0];
+    ['literaryworm', 'literarywormai'].forEach((repo) => {
+      expect(card(repo)).toContain('<span class="visually-hidden">Code: </span>');
+      expect(card(repo)).toContain('Private</span>');
+      expect(card(repo)).not.toContain('github.com');
+      expect(card(repo)).not.toContain('class="repo-stats"');
+    });
+    expect(card('netflix_clone')).toContain('href="https://github.com/ZuleikaRose/netflix_clone"');
   });
 
   test('every project has its own cover colour that the stylesheet defines', () => {
