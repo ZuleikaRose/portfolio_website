@@ -1,13 +1,15 @@
 // Writes the content in js/projects.js into index.html, so the page reads complete without JavaScript:
 // search engines, AI assistants and link-preview bots that don't run scripts see the same projects,
-// experience, skills, education and certifications as a browser does.
+// experience, skills, education, certifications and quick answers as a browser does. It also writes
+// the page's structured data (JSON-LD) and llms.txt, a plain-text summary for AI assistants, from the
+// same content, so all three always say the same thing.
 //
 //   npm run render:html      (node scripts/render-html.cjs)
 //
 // Each region sits between a pair of comments in index.html:
 //   <!-- render:NAME ... -->  ...generated lines...  <!-- /render:NAME -->
 // Edit the content in js/projects.js and run this again; never edit between the comments.
-// tests/site.test.js fails when index.html is out of step with js/projects.js.
+// tests/site.test.js fails when index.html or llms.txt is out of step with js/projects.js.
 // No dependencies. js/main.js adds the behaviour (filters, search, Details buttons) to this markup.
 const fs = require('fs');
 const path = require('path');
@@ -98,22 +100,195 @@ function educationItem(e) {
     e.details.map((d) => '<span class="edu-detail">' + esc(d) + '</span>').join('') + '</div></li>'];
 }
 
-/** The generated lines of every region, by name. */
-function regions() {
+function faqItem(f) {
+  return [
+    '<div class="faq-item">',
+    '  <h3>' + esc(f.q) + '</h3>',
+    '  <p>' + esc(f.a) + '</p>',
+    '</div>'
+  ];
+}
+
+/* ---------- Structured data (schema.org JSON-LD) ---------- */
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const pageTitle = (html) => unesc(html.match(/<title>([^<]*)<\/title>/)[1]);
+const pageDescription = (html) => unesc(html.match(/<meta name="description" content="([^"]*)">/)[1]);
+/* The day the page last changed: the home page's <lastmod> in sitemap.xml. */
+const lastModified = () => fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8')
+  .match(/<loc>https:\/\/www\.alicemillage\.cv\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)[1];
+const currentRoles = () => P.experience.filter((job) => job.end === 'Present' && job.url);
+/* Where a project can be seen: its live site, else its public code. A private repository is never linked. */
+const projectUrl = (p) => p.live || (p.private ? P.profile.url + '#projects' : P.repoUrl(p));
+
+/** One graph: the site, this profile page, the person, the projects and the quick answers. */
+function structuredData(html) {
+  const me = P.profile;
+  const id = (name) => ({ '@id': me.url + '#' + name });
   return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        ...id('website'),
+        url: me.url,
+        name: me.name,
+        description: pageDescription(html),
+        inLanguage: 'en',
+        publisher: id('person')
+      },
+      {
+        '@type': 'ProfilePage',
+        ...id('profile'),
+        url: me.url,
+        name: pageTitle(html),
+        description: pageDescription(html),
+        inLanguage: 'en',
+        dateModified: lastModified(),
+        isPartOf: id('website'),
+        about: id('person'),
+        mainEntity: id('person'),
+        primaryImageOfPage: { '@type': 'ImageObject', url: me.image },
+        hasPart: [id('projects'), id('faq')]
+      },
+      {
+        '@type': 'Person',
+        ...id('person'),
+        name: me.name,
+        givenName: me.givenName,
+        familyName: me.familyName,
+        url: me.url,
+        image: me.image,
+        email: me.email,
+        jobTitle: me.jobTitle,
+        description: me.summary,
+        worksFor: currentRoles().map((job) => ({ '@type': 'Organization', name: job.org, url: job.url })),
+        address: { '@type': 'PostalAddress', addressLocality: me.locality, addressRegion: me.region, addressCountry: me.country },
+        sameAs: me.sameAs,
+        alumniOf: P.education.map((e) => ({ '@type': e.schemaType, name: e.school, url: e.url })),
+        hasCredential: P.certifications.map((c) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: c,
+          credentialCategory: 'certificate',
+          recognizedBy: { '@type': 'Organization', name: me.certifiedBy.name, url: me.certifiedBy.url }
+        })),
+        knowsAbout: me.knowsAbout,
+        mainEntityOfPage: id('profile')
+      },
+      {
+        '@type': 'ItemList',
+        ...id('projects'),
+        name: 'Projects by ' + me.name,
+        numberOfItems: P.projects.length,
+        itemListElement: P.projects.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: {
+            '@type': 'CreativeWork',
+            name: p.title,
+            headline: p.tagline,
+            description: p.description,
+            url: projectUrl(p),
+            ...(p.live && !p.private ? { sameAs: [P.repoUrl(p)] } : {}),
+            dateCreated: String(p.year),
+            keywords: p.tags.join(', '),
+            creator: id('person')
+          }
+        }))
+      },
+      {
+        '@type': 'FAQPage',
+        ...id('faq'),
+        url: me.url + '#faq',
+        inLanguage: 'en',
+        about: id('person'),
+        mainEntity: P.faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ]
+  };
+}
+
+function jsonLd(html) {
+  // "<" is escaped so no text in the data can close the script element early.
+  const json = JSON.stringify(structuredData(html), null, 2).replace(/</g, '\\u003c');
+  return ['<script type="application/ld+json">', ...json.split('\n'), '</script>'];
+}
+
+/** The generated lines of every region, by name. */
+function regions(html) {
+  return {
+    jsonld: jsonLd(html),
     brands: items(P.brands, ''),
     projects: P.projects.flatMap(projectCard),
     timeline: P.experience.flatMap(timelineItem),
     skills: Object.entries(P.skills).flatMap(([group, list]) => skillCard(group, list)),
     education: P.education.flatMap(educationItem),
-    certifications: items(P.certifications, '')
+    certifications: items(P.certifications, ''),
+    faq: P.faq.flatMap(faqItem)
   };
+}
+
+/* ---------- llms.txt ---------- */
+/** A plain-text (Markdown) summary of the page for AI assistants and agents, in the llms.txt layout:
+    a title, a one-paragraph summary, the facts, then sections of links. */
+function llmsTxt(html) {
+  const me = P.profile;
+  const line = (label, value) => '- ' + label + ': ' + value;
+  const project = (p) => '- [' + p.title + '](' + projectUrl(p) + '): ' + p.tagline + '. ' +
+    'Built with ' + p.tags.join(', ') + ' (' + p.year + ').' +
+    (p.private ? ' The source code is private.' : ' Source code: ' + P.repoUrl(p) + '.') + ' ' + p.description;
+  return [
+    '# ' + me.name,
+    '',
+    '> ' + me.summary + ' ' + me.availability,
+    '',
+    'This is the plain-text summary of ' + me.url + ', the portfolio of ' + me.name + ' (' + me.title + '). ' +
+      'Everything here is also on that page. Last updated ' + lastModified() + '.',
+    '',
+    line('Name', me.name),
+    line('Title', me.title),
+    line('Location', me.locality + ', ' + me.region + ', ' + me.country),
+    line('Availability', me.availability),
+    line('Contact', me.email + ', or the contact form at ' + me.url + '#contact'),
+    line('Currently', currentRoles().map((job) => job.role.split(' | ')[0] + ' of ' + job.org + ' (' + job.url + ')').join('; ')),
+    line('Certifications (' + me.certifiedBy.name + ')', P.certifications.join('; ')),
+    line('Education', P.education.map((e) => e.school + ', ' + e.program + ' (' + e.dates + ')').join('; ')),
+    line('Brands helped with product and QA', P.brands.join(', ')),
+    '',
+    'Quick answers:',
+    '',
+    ...P.faq.map((f) => '- ' + f.q + ' ' + f.a),
+    '',
+    'Experience, newest first:',
+    '',
+    ...P.experience.map((job) => '- ' + job.role + ', ' + job.org + ' (' + job.start + ' to ' + job.end + ', ' + job.location + '). ' + job.bullets.join(' ')),
+    '',
+    'Skills:',
+    '',
+    ...Object.entries(P.skills).map(([group, list]) => line(group, list.join(', '))),
+    '',
+    '## Projects',
+    '',
+    ...P.projects.map(project),
+    '',
+    '## Links',
+    '',
+    '- [Portfolio](' + me.url + '): The full page, with every project, role and skill',
+    '- [Résumé (PDF)](' + me.resume + '): Two pages, US Letter',
+    '- [LinkedIn](' + me.sameAs[0] + '): Professional profile',
+    '- [GitHub](' + me.sameAs[1] + '): Public source code',
+    '- [Agentic Resource Discovery manifest](' + me.url + '.well-known/ard.json): Points AI agents to LiteraryWorm’s MCP servers',
+    ''
+  ].join('\n');
 }
 
 /** index.html with every region regenerated. Throws if a region's comments are missing. */
 function render(html) {
   let out = html;
-  Object.entries(regions()).forEach(([name, lines]) => {
+  Object.entries(regions(html)).forEach(([name, lines]) => {
     const re = new RegExp('^([ \\t]*)<!-- render:' + name + ' [^>]*-->[\\s\\S]*?<!-- /render:' + name + ' -->', 'm');
     if (!re.test(out)) throw new Error('index.html has no "render:' + name + '" region');
     out = out.replace(re, (match, pad) => [
@@ -126,11 +301,16 @@ function render(html) {
 }
 
 if (require.main === module) {
-  const file = path.join(root, 'index.html');
-  const before = fs.readFileSync(file, 'utf8');
-  const after = render(before);
-  if (after !== before) fs.writeFileSync(file, after);
-  console.log(after === before ? 'index.html is already up to date' : 'Wrote the content into index.html');
+  const write = (name, make) => {
+    const file = path.join(root, name);
+    const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const after = make(before);
+    if (after !== before) fs.writeFileSync(file, after);
+    console.log(after === before ? name + ' is already up to date' : 'Wrote ' + name);
+    return after;
+  };
+  const html = write('index.html', render);
+  write('llms.txt', () => llmsTxt(html));
 }
 
-module.exports = { render, regions, esc };
+module.exports = { render, regions, structuredData, llmsTxt, esc };

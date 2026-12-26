@@ -168,7 +168,7 @@
   const submitBtn = $('button[type="submit"]', form);
   let turnstileId;
 
-  // Called by the Turnstile script (loaded with render=explicit) once it is ready.
+  // Called by the Turnstile script once it is ready.
   window.onContactTurnstileLoad = () => {
     turnstileId = window.turnstile.render('#contact-turnstile', {
       sitekey: TURNSTILE_SITEKEY,
@@ -176,6 +176,30 @@
       theme: 'auto',
     });
   };
+
+  // The Turnstile script is fetched when the contact form comes near the screen, or when someone moves
+  // into the form, so the rest of the page never waits on another site's script.
+  const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onContactTurnstileLoad&render=explicit';
+  let turnstileRequested = false;
+  function loadTurnstile() {
+    if (turnstileRequested) return;
+    turnstileRequested = true;
+    const script = document.createElement('script');
+    script.src = TURNSTILE_SRC;
+    script.async = true;
+    document.head.appendChild(script);
+  }
+  form.addEventListener('focusin', loadTurnstile);
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      loadTurnstile();
+    }, { rootMargin: '800px 0px' });
+    near.observe(form);
+  } else {
+    loadTurnstile();
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
