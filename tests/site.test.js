@@ -88,6 +88,40 @@ describe('SEO files', () => {
     expect(order.indexOf('/api/(.*)')).toBeGreaterThan(order.indexOf('/(.*)'));
   });
 
+  // rel="nofollow" on every link to another site, and on no link within this one.
+  test('links to other sites are nofollow, and links within the site are not', () => {
+    const isExternal = (href) => /^(?:https?:)?\/\//i.test(href) && !/^(?:https?:)?\/\/(?:www\.)?alicemillage\.cv(?:[/?#]|$)/i.test(href);
+    const external = [];
+    for (const f of ['index.html', '404.html']) {
+      const page = read(f).replace(/<!--[\s\S]*?-->/g, '');
+      for (const [tag] of page.matchAll(/<a\s[^>]*>/g)) {
+        const href = tag.match(/\shref="([^"]*)"/)[1];
+        const rel = (tag.match(/\srel="([^"]*)"/) || [, ''])[1].split(/\s+/);
+        if (isExternal(href)) {
+          external.push(href);
+          expect({ href, nofollow: rel.includes('nofollow') }).toEqual({ href, nofollow: true });
+          expect({ href, noopener: rel.includes('noopener') }).toEqual({ href, noopener: true });
+        } else {
+          expect({ href, nofollow: rel.includes('nofollow') }).toEqual({ href, nofollow: false });
+        }
+      }
+    }
+    expect(external).toHaveLength(10);
+    expect(external.join(' ')).not.toContain('/blog');
+    expect(html).not.toContain('zuleikallc.com/blog');
+
+    // The links js/main.js builds (live sites, GitHub code, employers) all go to other sites.
+    const main = read('js/main.js');
+    expect(main).toContain("const EXTERNAL_REL = 'nofollow noopener';");
+    const built = [...main.matchAll(/el\('a', \{[^}]*\}/g)].map((m) => m[0]);
+    expect(built).toHaveLength(3);
+    built.forEach((a) => expect(a).toMatch(/target: '_blank', rel: EXTERNAL_REL\b/));
+    expect(main).not.toMatch(/rel: '/);
+    [...P.projects.map((p) => p.live), ...P.projects.map(P.repoUrl), ...P.experience.map((j) => j.url)]
+      .filter(Boolean)
+      .forEach((url) => expect({ url, external: isExternal(url) }).toEqual({ url, external: true }));
+  });
+
   test('there is a custom 404 page', () => {
     expect(read('404.html')).toContain('Page not found');
   });
