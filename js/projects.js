@@ -231,10 +231,13 @@
 
   const certifications = [
     'Claude Code in Action',
+    'Claude Code 101',
     'Claude 101',
     'Claude Platform 101',
     'Introduction to Subagents',
-    'AI Capabilities and Limitations'
+    'Introduction to Claude Cowork',
+    'AI Capabilities and Limitations',
+    'AI Fluency for Students'
   ];
 
   const education = [
@@ -269,7 +272,7 @@
     title: 'WordPress & AI Full-Stack Software Engineer',
     jobTitle: 'Owner | WordPress & AI Full-Stack Software Engineer',
     summary:
-      'WordPress & AI full-stack software engineer in Chicago, IL. U.S. Air Force veteran and Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC, building high-performing websites, full-stack web apps and AI-powered automations.',
+      'WordPress & AI full-stack software engineer in Chicago, IL. U.S. Air Force veteran and Owner of LiteraryWorm AI, LiteraryWorm and Zuleika LLC, building high-performing websites, full-stack web apps and AI-powered automations.',
     availability: 'Available for client projects and open to full-time roles.',
     locality: 'Chicago',
     region: 'IL',
@@ -285,7 +288,7 @@
   const faq = [
     {
       q: 'Who is Alice Millage?',
-      a: 'I’m Alice Millage, a WordPress & AI full-stack software engineer and U.S. Air Force veteran based in Chicago, Illinois. I’m the Owner of LiteraryWorm, LiteraryWorm AI and Zuleika LLC.'
+      a: 'I’m Alice Millage, a WordPress & AI full-stack software engineer and U.S. Air Force veteran based in Chicago, Illinois. I’m the Owner of LiteraryWorm AI, LiteraryWorm and Zuleika LLC.'
     },
     {
       q: 'What does Alice Millage build?',
@@ -301,7 +304,7 @@
     },
     {
       q: 'What is Alice Millage’s background?',
-      a: 'I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027) and hold five Anthropic AI certifications.'
+      a: 'I served in the U.S. Air Force as an Aerospace Medical Technician from 2001 to 2006 and worked in derivatives operations at BNY Mellon from 2013 to 2016, before founding my own web development companies. I’m in Code Platoon’s AI Full-Stack Software Engineer program (October 5, 2026 to May 14, 2027) and hold eight Anthropic AI certifications.'
     }
   ];
 
