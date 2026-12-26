@@ -41,6 +41,8 @@ Keep the résumé in step with `js/projects.js`, and update `<lastmod>` in `site
 
 ## Notes
 
+- **Links to other sites:** every one carries `rel="nofollow noopener"`, in `index.html` and in the links
+  `js/main.js` builds (`EXTERNAL_REL`); links within the site carry no `nofollow`. A Jest test checks both.
 - **Analytics:** Vercel Web Analytics (cookieless) is enabled for the project; the page loads its script only on
   `alicemillage.cv`. View it in the Vercel dashboard → portfolio-website → Analytics.
 - **Photo:** `assets/profile.png` (360×360, cropped from the full headshot) is shown in the About card; the "AM"

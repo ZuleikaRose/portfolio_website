@@ -4,6 +4,8 @@
   const $ = (sel, ctx) => (ctx || document).querySelector(sel);
   const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Every link to another site: nofollow for search engines, noopener because it opens a new tab. */
+  const EXTERNAL_REL = 'nofollow noopener';
 
   /* GitHub's "Private" label, for a project whose repository is private: a lock and the word. */
   function privateLabel() {
@@ -112,13 +114,13 @@
         p.liveNote && el('p', { class: 'live-note', text: p.liveNote }),
         el('div', { class: 'project-links' }, [
           p.live && el('a', {
-            href: p.live, target: '_blank', rel: 'noopener',
+            href: p.live, target: '_blank', rel: EXTERNAL_REL,
             text: p.liveNote ? 'Live demo (under review) ↗' : 'Live site ↗',
             title: p.liveNote || null
           }),
           p.private
             ? privateLabel()
-            : el('a', { href: P.repoUrl(p), target: '_blank', rel: 'noopener', text: 'Code ↗' }),
+            : el('a', { href: P.repoUrl(p), target: '_blank', rel: EXTERNAL_REL, text: 'Code ↗' }),
           more,
           !p.private && el('span', { class: 'repo-stats', 'data-repo': p.repo })
         ])
@@ -178,7 +180,7 @@
   const VISIBLE = 5;
   P.experience.forEach((job, idx) => {
     const org = job.url
-      ? el('a', { href: job.url, target: '_blank', rel: 'noopener', text: job.org })
+      ? el('a', { href: job.url, target: '_blank', rel: EXTERNAL_REL, text: job.org })
       : document.createTextNode(job.org);
     const item = el('li', { class: 'timeline-item' + (job.end === 'Present' ? ' is-current' : '') }, [
       el('span', { class: 'timeline-date', text: job.start + ' — ' + job.end }),
