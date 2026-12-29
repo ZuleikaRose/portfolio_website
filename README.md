@@ -47,9 +47,10 @@ Keep the résumé in step with `js/projects.js`, and update `<lastmod>` in `site
 
 ## Notes
 
-- **Links to other sites:** every one carries `rel="nofollow noopener"`, the ones written by hand in `index.html`
-  and the ones `scripts/render-html.cjs` writes (`EXTERNAL`); links within the site carry no `nofollow`. A Jest
-  test checks both.
+- **Links to other sites:** links to the owner's own sites (literaryworm.net, literaryworm.com and zuleikallc.com) are
+  followed and carry `rel="noopener"`; every other one carries `rel="nofollow noopener"`. That goes for the ones written
+  by hand in `index.html` and the ones `scripts/render-html.cjs` writes (`FOLLOWED_SITES`). Links within the site carry
+  no `nofollow`. A Jest test checks all of it.
 - **Without JavaScript:** the page shows all its content (a `<noscript>` style reveals the sections and project
   descriptions), and the "At a glance" numbers are real in the HTML; with JavaScript they count up from 0.
 - **Search and answer engines:** the JSON-LD is one graph (the site, this profile page, the person, the projects

@@ -17,8 +17,11 @@ const P = require('../js/projects.js');
 
 const root = path.join(__dirname, '..');
 const NOTE = 'from js/projects.js by scripts/render-html.cjs; do not edit here';
-/* Every link to another site: nofollow for search engines, noopener because it opens a new tab. */
-const EXTERNAL = 'target="_blank" rel="nofollow noopener"';
+/* The owner's own sites: the only links to other sites that search engines may follow. */
+const FOLLOWED_SITES = ['literaryworm.net', 'literaryworm.com', 'zuleikallc.com'];
+/* A link to another site: noopener because it opens a new tab, and nofollow unless it goes to one of those. */
+const externalAttrs = (url) =>
+  'target="_blank" rel="' + (FOLLOWED_SITES.includes(new URL(url).hostname.replace(/^www\./, '')) ? '' : 'nofollow ') + 'noopener"';
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;')
@@ -39,10 +42,10 @@ function projectCard(p) {
   const descId = 'desc-' + p.repo;
   const links = [];
   if (p.live) {
-    links.push('<a href="' + esc(p.live) + '" ' + EXTERNAL + (p.liveNote ? ' title="' + esc(p.liveNote) + '"' : '') + '>' +
+    links.push('<a href="' + esc(p.live) + '" ' + externalAttrs(p.live) + (p.liveNote ? ' title="' + esc(p.liveNote) + '"' : '') + '>' +
       (p.liveNote ? 'Live demo (under review) ↗' : 'Live site ↗') + '</a>');
   }
-  links.push(p.private ? PRIVATE_LABEL : '<a href="' + esc(P.repoUrl(p)) + '" ' + EXTERNAL + '>Code ↗</a>');
+  links.push(p.private ? PRIVATE_LABEL : '<a href="' + esc(P.repoUrl(p)) + '" ' + externalAttrs(P.repoUrl(p)) + '>Code ↗</a>');
   links.push('<button class="link-btn" type="button" aria-expanded="false" aria-controls="' + esc(descId) + '">Details</button>');
   if (!p.private) links.push('<span class="repo-stats" data-repo="' + esc(p.repo) + '"></span>');
 
@@ -70,7 +73,7 @@ function projectCard(p) {
 }
 
 function timelineItem(job) {
-  const org = job.url ? '<a href="' + esc(job.url) + '" ' + EXTERNAL + '>' + esc(job.org) + '</a>' : esc(job.org);
+  const org = job.url ? '<a href="' + esc(job.url) + '" ' + externalAttrs(job.url) + '>' + esc(job.org) + '</a>' : esc(job.org);
   return [
     '<li class="timeline-item' + (job.end === 'Present' ? ' is-current' : '') + '">',
     '  <span class="timeline-date">' + esc(job.start + ' — ' + job.end) + '</span>',
@@ -313,4 +316,4 @@ if (require.main === module) {
   write('llms.txt', () => llmsTxt(html));
 }
 
-module.exports = { render, regions, structuredData, llmsTxt, esc };
+module.exports = { render, regions, structuredData, llmsTxt, esc, externalAttrs };

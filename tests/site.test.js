@@ -5,7 +5,7 @@ const P = require('../js/projects.js');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
-const { render, structuredData, llmsTxt, esc } = require('../scripts/render-html.cjs');
+const { render, structuredData, llmsTxt, esc, externalAttrs } = require('../scripts/render-html.cjs');
 const count = (re) => (html.match(re) || []).length;
 // The page's structured data: one JSON-LD graph, each part found by its schema.org type.
 const graph = () => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
@@ -335,8 +335,10 @@ describe('SEO files', () => {
     expect(order.indexOf('/api/(.*)')).toBeGreaterThan(order.indexOf('/(.*)'));
   });
 
-  // rel="nofollow" on every link to another site, and on no link within this one.
-  test('links to other sites are nofollow, and links within the site are not', () => {
+  // Search engines may follow the links to the owner's three sites and those within this one; every other link is nofollow.
+  test('links to the owner’s three sites are followed, links to any other site are nofollow, and links within the site are followed', () => {
+    const FOLLOWED = ['literaryworm.net', 'literaryworm.com', 'zuleikallc.com'];
+    const isFollowed = (href) => FOLLOWED.includes(new URL(href).hostname.replace(/^www\./, ''));
     const isExternal = (href) => /^(?:https?:)?\/\//i.test(href) && !/^(?:https?:)?\/\/(?:www\.)?alicemillage\.cv(?:[/?#]|$)/i.test(href);
     const external = [];
     for (const f of ['index.html', '404.html']) {
@@ -346,7 +348,7 @@ describe('SEO files', () => {
         const rel = (tag.match(/\srel="([^"]*)"/) || [, ''])[1].split(/\s+/);
         if (isExternal(href)) {
           external.push(href);
-          expect({ href, nofollow: rel.includes('nofollow') }).toEqual({ href, nofollow: true });
+          expect({ href, nofollow: rel.includes('nofollow') }).toEqual({ href, nofollow: !isFollowed(href) });
           expect({ href, noopener: rel.includes('noopener') }).toEqual({ href, noopener: true });
         } else {
           expect({ href, nofollow: rel.includes('nofollow') }).toEqual({ href, nofollow: false });
@@ -359,10 +361,18 @@ describe('SEO files', () => {
     generated.forEach((url) => expect({ url, external: isExternal(url), linked: external.includes(url) }).toEqual({ url, external: true, linked: true }));
     expect(external).toHaveLength(10 + generated.length);
     expect(external.join(' ')).not.toContain('/blog');
+    // Each of the three is there, and nothing but them is followed.
+    expect([...new Set(external.filter(isFollowed).map((href) => new URL(href).hostname.replace(/^www\./, '')))].toSorted()).toEqual(FOLLOWED.toSorted());
     expect(html).not.toContain('zuleikallc.com/blog');
 
-    expect(read('scripts/render-html.cjs')).toContain("const EXTERNAL = 'target=\"_blank\" rel=\"nofollow noopener\"';");
     expect(read('js/main.js')).not.toMatch(/\brel\b|_blank/);
+  });
+
+  test.each([
+    ['https://literaryworm.net/', 'noopener'], ['https://www.literaryworm.com', 'noopener'], ['https://zuleikallc.com/#contact', 'noopener'],
+    ['https://github.com/ZuleikaRose', 'nofollow noopener'], ['https://literaryworm.net.example.com/', 'nofollow noopener'], ['https://example.com/?to=zuleikallc.com', 'nofollow noopener'], ['https://notliteraryworm.com', 'nofollow noopener'],
+  ])('a generated link to %s has rel="%s" and opens a new tab', (url, rel) => {
+    expect(externalAttrs(url)).toBe(`target="_blank" rel="${rel}"`);
   });
 
   test('there is a custom 404 page', () => {
