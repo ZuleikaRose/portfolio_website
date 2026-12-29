@@ -28,10 +28,10 @@
       title: 'LiteraryWorm AI',
       tagline: 'An AI publishing dashboard that takes an ebook from idea to a live store listing',
       description:
-        'The Ebook Command Center: one workspace that takes a book from idea to a published listing on Amazon KDP, Apple Books, Google Play Books, Kobo, Barnes & Noble Press, IngramSpark, Draft2Digital and direct checkouts such as Gumroad and SamCart, with ChatGPT and Claude built in. The React and TypeScript app on literaryworm.net has paid plans through Stripe, an AI assistant that runs both models through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), a chapter editor with autosave, version history and a 30-day Bin, manga and webtoon pages, print brochures and flyers, author websites, an events calendar, sales analytics from 14 stores and checkouts, and EPUB 3 export checked by EPUBCheck and DAISY Ace in Vercel Sandboxes. Authors can also connect Claude or ChatGPT to their books through an MCP connector. The plan behind it maps 16 personas and 1,084 user stories with Given/When/Then criteria across 17 build phases.',
+        'The Ebook Command Center: one workspace that takes a book from idea to a published listing on Amazon KDP, Apple Books, Google Play Books, Kobo, Barnes & Noble Press, IngramSpark, Draft2Digital and direct checkouts such as Gumroad and SamCart, with ChatGPT and Claude built in. The React and TypeScript app on literaryworm.net has paid plans through Stripe, an AI assistant that runs both models through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), a chapter editor with autosave, version history and a 30-day Bin, manga and webtoon pages, print brochures and flyers, author websites, an events calendar, sales analytics, and EPUB 3 export checked by EPUBCheck and DAISY Ace in Vercel Sandboxes. Authors can also connect Claude or ChatGPT to their books through an MCP connector. The plan behind it maps 16 personas and 1,120 user stories with Given/When/Then criteria across 17 build phases.',
       highlights: [
         'ChatGPT and Claude through one guarded Edge Function',
-        'Store guides and sales analytics for 14 stores and checkouts',
+        'Guides for 20 stores and book services, plus sales analytics',
         'EPUB 3 export checked by EPUBCheck and DAISY Ace'
       ],
       tags: ['React', 'TypeScript', 'Vite', 'Supabase', 'Vercel', 'Stripe', 'Claude API', 'OpenAI'],
@@ -128,10 +128,11 @@
       location: 'Chicago, Illinois',
       url: 'https://literaryworm.net/',
       bullets: [
-        'Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.',
-        'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.',
-        'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.',
-        'Added a LiteraryWorm AI command-line tool and an MCP server, so authors can connect Claude, ChatGPT and other AI assistants to their books with OAuth 2.1; they can read and draft chapters, notes and story bibles, and every change is kept in version history.'
+        'Founded and run LiteraryWorm AI (literaryworm.net), a subscription workspace where professional authors and small presses write, design, publish and sell books, with guides for 20 stores and book services.',
+        'Built it end to end with React, TypeScript, Supabase and Vercel: PostgreSQL with Row Level Security, 45 Edge Functions, Stripe billing, and EPUB checks (EPUBCheck and DAISY Ace) in isolated sandboxes.',
+        'Put Claude and OpenAI models behind one server-side gateway that shows the cost before each run, switches provider when one is down, and accepts authors’ own API keys.',
+        'Shipped an OAuth 2.1 MCP connector, approved for Anthropic’s Claude directory, and an npm command-line tool, so authors can read and draft their books from Claude, ChatGPT and other AI apps.',
+        'Run more than 77,000 automated Jest and Deno tests, plus Playwright and axe browser checks, before each release.'
       ]
     },
     {
@@ -142,9 +143,10 @@
       location: 'Chicago, Illinois',
       url: 'https://www.literaryworm.com',
       bullets: [
-        'Founded LiteraryWorm, a reading and listening app for ebooks and audiobooks with household profiles.',
-        'Designed, built and deployed the product end to end on React, TypeScript, Supabase and Vercel.',
-        'Added a LiteraryWorm command-line tool and an MCP server, so members can connect Claude and other AI assistants to their library with OAuth 2.1; read-only unless they allow it to add books and update reading status.'
+        'Founded and run LiteraryWorm (literaryworm.com), a subscription reading library for organizations, schools and households, with 879 public-domain classics in full text and audio.',
+        'Built it end to end with React, TypeScript, Supabase and Vercel, with Stripe plans from one household to 500 members, an interface in 143 languages and about 3,500 automated tests.',
+        'Designed adult, Teen and Kids profiles with PINs, age ratings, and a parent’s consent before a child’s profile is created.',
+        'Released an OAuth 2.1 MCP connector, approved for Anthropic’s Claude directory, and an npm command-line tool; AI apps can only read unless the member allows changes.'
       ]
     },
     {
@@ -155,9 +157,9 @@
       location: 'Chicago, Illinois',
       url: 'https://zuleikallc.com',
       bullets: [
-        'Founded a WordPress web development and digital services agency building high-performing sites and AI-powered automations.',
-        'Found bugs for 1Password to improve user experience; reported bugs and suggested roadmap features for Cuppa AI.',
-        'Consulted RankMath, WPDeveloper and Termly on features, product strategy and offerings.'
+        'Founded and lead an agency that designs, builds and maintains WordPress sites, online stores, custom web apps and AI automations; clients work directly with the engineer.',
+        'Found and reported bugs for 1Password to improve its user experience; gave Cuppa AI bug reports and roadmap ideas.',
+        'Advised RankMath, WPDeveloper and Termly on features, product strategy and offerings, and reported bugs.'
       ]
     },
     {

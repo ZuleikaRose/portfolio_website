@@ -63,10 +63,11 @@ describe('project data', () => {
     expect(ai.location).toBe('Chicago, Illinois');
     expect(ai.url).toBe('https://literaryworm.net/');
     expect(ai.bullets).toEqual([
-      'Founded LiteraryWorm AI (literaryworm.net), an AI publishing dashboard that takes an ebook from idea to a live store listing on Amazon Kindle (KDP) and Google Play Books.',
-      'Built the app with React, TypeScript and Vite on Supabase, deployed on Vercel: ChatGPT and Claude through one guarded Edge Function (a cost check before each run, fallback, and authors’ own API keys), Stripe billing, a chapter editor, outlining and EPUB 3 export.',
-      'Planned the product as 1,084 user stories across 17 build phases and 16 author personas, tested with Jest, Playwright and axe in CI.',
-      'Added a LiteraryWorm AI command-line tool and an MCP server, so authors can connect Claude, ChatGPT and other AI assistants to their books with OAuth 2.1; they can read and draft chapters, notes and story bibles, and every change is kept in version history.'
+      'Founded and run LiteraryWorm AI (literaryworm.net), a subscription workspace where professional authors and small presses write, design, publish and sell books, with guides for 20 stores and book services.',
+      'Built it end to end with React, TypeScript, Supabase and Vercel: PostgreSQL with Row Level Security, 45 Edge Functions, Stripe billing, and EPUB checks (EPUBCheck and DAISY Ace) in isolated sandboxes.',
+      'Put Claude and OpenAI models behind one server-side gateway that shows the cost before each run, switches provider when one is down, and accepts authors’ own API keys.',
+      'Shipped an OAuth 2.1 MCP connector, approved for Anthropic’s Claude directory, and an npm command-line tool, so authors can read and draft their books from Claude, ChatGPT and other AI apps.',
+      'Run more than 77,000 automated Jest and Deno tests, plus Playwright and axe browser checks, before each release.'
     ]);
   });
 
@@ -81,7 +82,7 @@ describe('project data', () => {
   test('LiteraryWorm lists the command line and MCP server', () => {
     const lw = P.experience[1];
     expect(lw.bullets).toContain(
-      'Added a LiteraryWorm command-line tool and an MCP server, so members can connect Claude and other AI assistants to their library with OAuth 2.1; read-only unless they allow it to add books and update reading status.'
+      'Released an OAuth 2.1 MCP connector, approved for Anthropic’s Claude directory, and an npm command-line tool; AI apps can only read unless the member allows changes.'
     );
   });
 });
